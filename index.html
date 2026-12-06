@@ -35,14 +35,14 @@
             display: ['Plus Jakarta Sans', 'sans-serif'],
           },
           colors: {
-            cream: '#FFFFFF',
-            creamSoft: '#F1F7FD',
+            cream: '#F8FBFF',
+            creamSoft: '#EEF6FF',
             babypink: '#E5F1FF',
             babypinkDeep: '#BBD8F5',
-            pastelred: '#5B9BE6',
+            pastelred: '#4A90D9',
             pastelredDark: '#2867B2',
-            inkwarm: '#20364F',
-            inkmuted: '#58718D',
+            inkwarm: '#18324F',
+            inkmuted: '#58738F',
           },
         },
       },
@@ -54,8 +54,8 @@
       color-scheme: light;
     }
     body {
-      background-color: #FFFFFF;
-      color: #20364F;
+      background-color: #F8FBFF;
+      color: #18324F;
       font-family: 'Inter', sans-serif;
       -webkit-tap-highlight-color: transparent;
       overflow-x: hidden;
@@ -66,18 +66,18 @@
     .soft-card {
       background: #FFFFFF;
       border: 1px solid #D8E8F8;
-      box-shadow: 0 8px 24px -10px rgba(74, 50, 58, 0.09);
+      box-shadow: 0 8px 24px -10px rgba(40, 103, 178, 0.09);
     }
     .pink-card {
       background: linear-gradient(145deg, #E5F1FF 0%, #FFFFFF 100%);
       border: 1px solid #BBD8F5;
-      box-shadow: 0 8px 24px -10px rgba(232, 122, 144, 0.22);
+      box-shadow: 0 8px 24px -10px rgba(74, 144, 217, 0.18);
     }
     .nav-active {
       background-color: #E5F1FF;
-      color: #20364F;
+      color: #18324F;
       border: 1px solid #BBD8F5;
-      box-shadow: 0 4px 12px -4px rgba(217, 91, 117, 0.32);
+      box-shadow: 0 4px 12px -4px rgba(40, 103, 178, 0.20);
     }
     ::-webkit-scrollbar {
       width: 6px;
@@ -93,6 +93,27 @@
   </style>
 </head>
 <body class="min-h-screen flex flex-col pb-24">
+
+  <!-- Login Karyawan -->
+  <div id="employee-login" class="fixed inset-0 z-[100] flex items-center justify-center bg-[#18324F]/75 backdrop-blur-sm p-4">
+    <div class="w-full max-w-sm rounded-3xl bg-white shadow-2xl border border-[#C9DDF2] p-6 space-y-5">
+      <div class="text-center space-y-2">
+        <div class="mx-auto w-14 h-14 rounded-2xl bg-[#E5F1FF] text-[#2867B2] flex items-center justify-center"><i data-lucide="flower-2" class="w-7 h-7"></i></div>
+        <h2 class="font-display text-xl font-extrabold text-[#18324F]">niss.florist</h2>
+        <p class="text-sm text-[#58738F]">Login karyawan menggunakan nama yang terdaftar</p>
+      </div>
+      <form onsubmit="employeeLogin(event)" class="space-y-3">
+        <label for="employee-login-name" class="block text-xs font-bold text-[#18324F]">Nama Karyawan</label>
+        <select id="employee-login-name" required class="w-full rounded-2xl border border-[#C9DDF2] bg-[#F8FBFF] px-4 py-3 text-sm text-[#18324F]">
+          <option value="">Pilih nama karyawan</option><option value="Deva">Deva</option><option value="Nisa">Nisa</option><option value="Warda">Warda</option>
+        </select>
+        <p id="employee-login-error" class="hidden text-xs text-red-600">Nama karyawan tidak terdaftar.</p>
+        <button type="submit" class="w-full rounded-2xl bg-[#2867B2] hover:bg-[#1D5596] text-white py-3 text-sm font-bold">Masuk Aplikasi</button>
+      </form>
+      <p class="text-[10px] text-center text-[#7890A8]">Pilih nama sesuai karyawan yang melakukan pencatatan.</p>
+    </div>
+  </div>
+
 
   <!-- Banner Instal PWA Android -->
   <div id="pwa-install-banner" class="hidden bg-babypink border-b border-babypinkDeep px-4 py-2.5">
@@ -134,6 +155,7 @@
         </div>
       </div>
 
+      <div class="flex items-center gap-2 shrink-0"><span id="active-employee-label" class="text-[10px] font-bold text-[#2867B2]"></span><button type="button" onclick="employeeLogout()" class="px-2 py-2 rounded-xl border border-[#C9DDF2] text-[#2867B2] text-[10px] font-bold">Keluar</button></div>
       <button type="button" onclick="openScannerFromAnyTab()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-pastelred hover:bg-pastelredDark active:scale-[0.98] text-white text-xs font-semibold shadow-xs transition cursor-pointer shrink-0">
         <i data-lucide="scan-barcode" class="w-4 h-4"></i>
         <span>Scan Resi</span>
@@ -242,6 +264,12 @@
         </span>
       </div>
 
+      <!-- Ringkasan upah karyawan -->
+      <div class="soft-card rounded-2xl p-3 space-y-2">
+        <div class="flex items-center justify-between"><h3 class="text-xs font-extrabold text-inkwarm">Gaji Karyawan</h3><span class="text-[10px] text-inkmuted">Upah belum dibayar</span></div>
+        <div id="employee-payroll-summary" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
+      </div>
+
       <!-- 9 Kartu Ringkasan KPI -->
       <div id="kpi-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
 
@@ -282,7 +310,7 @@
                 <th class="py-2.5 px-3 rounded-tr-2xl">Status Stok</th>
               </tr>
             </thead>
-            <tbody id="dashboard-color-tbody" class="divide-y divide-[#F8EBF0] text-xs sm:text-sm"></tbody>
+            <tbody id="dashboard-color-tbody" class="divide-y divide-[#E8F1FB] text-xs sm:text-sm"></tbody>
           </table>
         </div>
       </div>
@@ -387,7 +415,7 @@
                 <th class="py-2.5 px-2.5 text-center rounded-tr-2xl">Aksi</th>
               </tr>
             </thead>
-            <tbody id="sales-history-tbody" class="divide-y divide-[#F8EBF0] text-xs"></tbody>
+            <tbody id="sales-history-tbody" class="divide-y divide-[#E8F1FB] text-xs"></tbody>
           </table>
         </div>
       </div>
@@ -433,10 +461,11 @@
       <div class="soft-card rounded-3xl p-4 sm:p-5 space-y-3">
         <h3 class="font-display font-bold text-base text-inkwarm">Riwayat Produksi Harian</h3>
         <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse min-w-[560px]">
+          <table class="w-full text-left border-collapse min-w-[650px]">
             <thead>
               <tr class="border-b border-[#DCEAF8] text-[11px] font-semibold text-inkmuted bg-creamSoft">
                 <th class="py-2.5 px-3 rounded-tl-2xl">Tanggal</th>
+                <th class="py-2.5 px-3">Pembuat</th>
                 <th class="py-2.5 px-3">Warna Bunga</th>
                 <th class="py-2.5 px-3 text-right">Target H-1</th>
                 <th class="py-2.5 px-3 text-right">Diproduksi</th>
@@ -444,7 +473,7 @@
                 <th class="py-2.5 px-3 text-center rounded-tr-2xl">Aksi</th>
               </tr>
             </thead>
-            <tbody id="production-tbody" class="divide-y divide-[#F8EBF0] text-xs sm:text-sm"></tbody>
+            <tbody id="production-tbody" class="divide-y divide-[#E8F1FB] text-xs sm:text-sm"></tbody>
           </table>
         </div>
       </div>
@@ -474,7 +503,7 @@
                 <th class="py-2.5 px-2.5 rounded-tr-2xl">Status</th>
               </tr>
             </thead>
-            <tbody id="stock-combined-tbody" class="divide-y divide-[#F8EBF0] text-xs"></tbody>
+            <tbody id="stock-combined-tbody" class="divide-y divide-[#E8F1FB] text-xs"></tbody>
           </table>
         </div>
       </div>
@@ -520,7 +549,7 @@
                   <th class="py-2 px-2 text-right rounded-tr-xl">Aksi</th>
                 </tr>
               </thead>
-              <tbody id="checkout-list-tbody" class="divide-y divide-[#F8EBF0]"></tbody>
+              <tbody id="checkout-list-tbody" class="divide-y divide-[#E8F1FB]"></tbody>
             </table>
           </div>
         </div>
@@ -555,7 +584,7 @@
                   <th class="py-2 px-2.5 text-center rounded-tr-xl">Hapus</th>
                 </tr>
               </thead>
-              <tbody id="ads-list-tbody" class="divide-y divide-[#F8EBF0]"></tbody>
+              <tbody id="ads-list-tbody" class="divide-y divide-[#E8F1FB]"></tbody>
             </table>
           </div>
         </div>
@@ -596,7 +625,7 @@
 
             <div>
               <label for="cfg-yield-per-roll" class="block text-xs font-semibold text-inkwarm mb-1">Hasil Bunga per Roll (Tangkai)</label>
-              <input type="number" id="cfg-yield-per-roll" min="0.1" step="0.1" required class="w-full px-3 py-2 rounded-2xl bg-creamSoft border border-[#C9DDF2] text-xs sm:text-sm font-semibold text-inkwarm" />
+              <input type="number" id="cfg-yield-per-roll" min="1" step="1" required class="w-full px-3 py-2 rounded-2xl bg-creamSoft border border-[#C9DDF2] text-xs sm:text-sm font-semibold text-inkwarm" />
             </div>
 
             <div>
@@ -680,7 +709,7 @@
   </main>
 
   <!-- Navigasi Tab Bawah (5 Tab) -->
-  <nav aria-label="Navigasi utama" class="fixed bottom-0 inset-x-0 z-30 bg-cream/95 backdrop-blur-md border-t border-[#F4DCE4] shadow-[0_-6px_20px_-10px_rgba(74,50,58,0.14)]">
+  <nav aria-label="Navigasi utama" class="fixed bottom-0 inset-x-0 z-30 bg-cream/95 backdrop-blur-md border-t border-[#DCEAF8] shadow-[0_-6px_20px_-10px_rgba(74,50,58,0.14)]">
     <div class="max-w-6xl mx-auto px-2 py-1.5 grid grid-cols-5 gap-1">
       <button type="button" onclick="switchTab('dashboard')" data-nav="dashboard" class="bottom-nav-btn nav-active flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl text-[10px] sm:text-xs font-semibold transition cursor-pointer">
         <i data-lucide="layout-dashboard" class="w-4 h-4 mb-0.5"></i>
@@ -777,10 +806,13 @@
         production: [],
         ribbonCheckouts: [],
         ads: [],
+        employeePayments: [],
       };
     }
 
     let state = loadState();
+    const EMPLOYEES = ['Deva', 'Nisa', 'Warda'];
+    let currentEmployee = localStorage.getItem('niss_florist_employee') || '';
     let deferredInstallPrompt = null;
     let activeConfirmCallback = null;
     let scannerStream = null;
@@ -802,6 +834,7 @@
           production: Array.isArray(parsed.production) ? parsed.production : [],
           ribbonCheckouts: Array.isArray(parsed.ribbonCheckouts) ? parsed.ribbonCheckouts : [],
           ads: Array.isArray(parsed.ads) ? parsed.ads : [],
+          employeePayments: Array.isArray(parsed.employeePayments) ? parsed.employeePayments : [],
         };
       } catch (err) {
         return createEmptyState();
@@ -814,6 +847,29 @@
       } catch (err) {
         showToast('Gagal menyimpan data ke browser.', 'error');
       }
+    }
+
+    // ==================== LOGIN KARYAWAN ====================
+    function employeeLogin(e) {
+      if (e) e.preventDefault();
+      const name = document.getElementById('employee-login-name').value;
+      if (!EMPLOYEES.includes(name)) {
+        document.getElementById('employee-login-error').classList.remove('hidden');
+        return;
+      }
+      currentEmployee = name;
+      localStorage.setItem('niss_florist_employee', name);
+      document.getElementById('employee-login').classList.add('hidden');
+      document.getElementById('active-employee-label').textContent = 'Login: ' + name;
+      renderAll();
+    }
+
+    function employeeLogout() {
+      currentEmployee = '';
+      localStorage.removeItem('niss_florist_employee');
+      document.getElementById('employee-login').classList.remove('hidden');
+      document.getElementById('employee-login-name').value = '';
+      document.getElementById('active-employee-label').textContent = '';
     }
 
     // ==================== HELPER FORMAT & UI ====================
@@ -1105,6 +1161,33 @@
       };
     }
 
+    // Upah dasar dihitung dari produksi yang dicatat karyawan. Upah glitter hanya dari item glitter yang terjual dan otomatis menjadi hak Deva.
+    function calculateEmployeePayroll() {
+      const result = Object.fromEntries(EMPLOYEES.map(name => [name, { base: 0, glitter: 0, paid: 0, total: 0, unpaid: 0 }]));
+      state.production.forEach(p => {
+        if (EMPLOYEES.includes(p.createdBy)) result[p.createdBy].base += (Number(p.qty) || 0) * (Number(state.settings.baseWage) || 0);
+      });
+      state.sales.forEach(sale => {
+        if (sale.variant === 'Glitter') result.Deva.glitter += (Number(sale.qty) || 0) * (Number(state.settings.glitterWage) || 0);
+      });
+      state.employeePayments.forEach(payment => {
+        if (result[payment.employee]) result[payment.employee].paid += Number(payment.amount) || 0;
+      });
+      EMPLOYEES.forEach(name => {
+        result[name].total = result[name].base + result[name].glitter;
+        result[name].unpaid = Math.max(0, result[name].total - result[name].paid);
+      });
+      return result;
+    }
+
+    function markEmployeePaid(name) {
+      const payroll = calculateEmployeePayroll()[name];
+      if (!payroll || payroll.unpaid <= 0) { showToast('Tidak ada gaji yang perlu dibayar untuk ' + name + '.', 'info'); return; }
+      state.employeePayments.unshift({ id: 'pay-' + Date.now(), employee: name, amount: payroll.unpaid, date: todayISO() });
+      saveState(); renderAll();
+      showToast('Pembayaran ' + name + ' sebesar ' + formatIDR(payroll.unpaid) + ' dicatat.');
+    }
+
     // ==================== RENDER KOMPONEN ====================
     function renderAll() {
       const metrics = calculateMetrics();
@@ -1131,6 +1214,13 @@
         { num: '8', title: 'Total Stok Pita Tersedia', val: `${formatNumber(metrics.totalAvailableRibbon)} tangkai`, icon: 'layers', tone: 'bg-creamSoft text-inkwarm' },
         { num: '9', title: 'Total Stok Pita dalam Pengiriman', val: `${formatNumber(metrics.totalShippingRibbon)} tangkai`, icon: 'truck', tone: 'bg-babypink/70 text-inkwarm' },
       ];
+
+      const payroll = calculateEmployeePayroll();
+      document.getElementById('employee-payroll-summary').innerHTML = EMPLOYEES.map(name => {
+        const pay = payroll[name];
+        const status = pay.unpaid > 0 ? 'Belum dibayar' : (pay.paid > 0 ? 'Sudah dibayar' : 'Belum ada gaji');
+        return `<div class="rounded-xl border border-[#DCEAF8] bg-[#F8FBFF] px-3 py-2 flex items-center justify-between gap-2"><div><p class="text-[11px] font-bold text-inkwarm">${name}</p><p class="text-sm font-extrabold text-[#2867B2]">${formatIDR(pay.unpaid)}</p><p class="text-[9px] text-inkmuted">${status}</p><p class="text-[9px] text-inkmuted">Produksi ${formatIDR(pay.base)} · Glitter ${formatIDR(pay.glitter)}</p></div><button type="button" onclick="markEmployeePaid('${name}')" ${pay.unpaid <= 0 ? 'disabled' : ''} class="px-2 py-1.5 rounded-lg text-[10px] font-bold ${pay.unpaid > 0 ? 'bg-[#2867B2] text-white' : 'bg-slate-100 text-slate-400'}">${pay.unpaid > 0 ? 'Dibayar' : '✓'}</button></div>`;
+      }).join('');
 
       document.getElementById('kpi-cards-grid').innerHTML = kpis.map(k => `
         <div class="${k.highlight ? 'pink-card' : 'soft-card'} rounded-3xl p-4 flex items-start justify-between gap-3">
@@ -1543,6 +1633,8 @@
       const qty = Number(document.getElementById('prod-qty').value) || 0;
       const target = computePrevDayTarget(date, color);
 
+      if (!EMPLOYEES.includes(currentEmployee)) { showToast('Silakan login sebagai karyawan terlebih dahulu.', 'error'); employeeLogout(); return; }
+
       if (qty <= 0) {
         showToast('Jumlah produksi harus lebih dari 0.', 'error');
         return;
@@ -1562,6 +1654,7 @@
         color,
         target,
         qty,
+        createdBy: currentEmployee,
       });
       saveState();
       document.getElementById('prod-qty').value = '';
@@ -1580,7 +1673,7 @@
       refreshProductionTarget();
       const tbody = document.getElementById('production-tbody');
       if (state.production.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" class="py-7 text-center text-inkmuted">Belum ada riwayat produksi harian.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" class="py-7 text-center text-inkmuted">Belum ada riwayat produksi harian.</td></tr>`;
         return;
       }
 
@@ -1589,6 +1682,7 @@
         return `
           <tr class="hover:bg-babypink/20 transition">
             <td class="py-2.5 px-3">${p.date}</td>
+            <td class="py-2.5 px-3 font-bold text-inkwarm">${p.createdBy || 'Data lama'}</td>
             <td class="py-2.5 px-3 font-bold text-inkwarm">${p.color}</td>
             <td class="py-2.5 px-3 text-right">${formatNumber(p.target)}</td>
             <td class="py-2.5 px-3 text-right font-bold text-inkwarm">${formatNumber(p.qty)}</td>
@@ -1953,6 +2047,10 @@
 
       addOrderItemRow('Baby Pink', 'Glitter', '');
       setupPWA();
+      if (EMPLOYEES.includes(currentEmployee)) {
+        document.getElementById('employee-login').classList.add('hidden');
+        document.getElementById('active-employee-label').textContent = 'Login: ' + currentEmployee;
+      } else { currentEmployee = ''; localStorage.removeItem('niss_florist_employee'); }
       renderAll();
     });
   </script>
