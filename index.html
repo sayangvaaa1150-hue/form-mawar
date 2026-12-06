@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#DCEEFF" />
+  <meta name="theme-color" content="#2867B2" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="niss.florist" />
@@ -18,17 +18,16 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
 
   <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest" defer></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
 
   <!-- Chart.js untuk Grafik Perbandingan Stok Bunga vs Pita -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 
   <!-- ZXing Browser Library sebagai fallback scanner barcode / QR -->
-  <script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js" defer></script>
+  <script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js"></script>
 
   <script>
-    window.tailwind = window.tailwind || {};
-    window.tailwind.config = {
+    tailwind.config = {
       theme: {
         extend: {
           fontFamily: {
@@ -36,14 +35,14 @@
             display: ['Plus Jakarta Sans', 'sans-serif'],
           },
           colors: {
-            cream: '#F7FBFF',
-            creamSoft: '#EEF6FF',
-            babypink: '#DCEEFF',
-            babypinkDeep: '#B8D8F8',
-            pastelred: '#4A90E2',
-            pastelredDark: '#357ABD',
-            inkwarm: '#1E3A5F',
-            inkmuted: '#526D8A',
+            cream: '#FFFFFF',
+            creamSoft: '#F1F7FD',
+            babypink: '#E5F1FF',
+            babypinkDeep: '#BBD8F5',
+            pastelred: '#5B9BE6',
+            pastelredDark: '#2867B2',
+            inkwarm: '#20364F',
+            inkmuted: '#58718D',
           },
         },
       },
@@ -55,8 +54,8 @@
       color-scheme: light;
     }
     body {
-      background-color: #F7FBFF;
-      color: #1E3A5F;
+      background-color: #FFFFFF;
+      color: #20364F;
       font-family: 'Inter', sans-serif;
       -webkit-tap-highlight-color: transparent;
       overflow-x: hidden;
@@ -66,29 +65,29 @@
     }
     .soft-card {
       background: #FFFFFF;
-      border: 1px solid #D7E8FA;
-      box-shadow: 0 8px 24px -10px rgba(30, 58, 95, 0.09);
+      border: 1px solid #D8E8F8;
+      box-shadow: 0 8px 24px -10px rgba(74, 50, 58, 0.09);
     }
     .pink-card {
-      background: linear-gradient(145deg, #DCEEFF 0%, #F7FBFF 100%);
-      border: 1px solid #B8D8F8;
-      box-shadow: 0 8px 24px -10px rgba(74, 144, 226, 0.22);
+      background: linear-gradient(145deg, #E5F1FF 0%, #FFFFFF 100%);
+      border: 1px solid #BBD8F5;
+      box-shadow: 0 8px 24px -10px rgba(232, 122, 144, 0.22);
     }
     .nav-active {
-      background-color: #DCEEFF;
-      color: #1E3A5F;
-      border: 1px solid #B8D8F8;
-      box-shadow: 0 4px 12px -4px rgba(53, 122, 189, 0.32);
+      background-color: #E5F1FF;
+      color: #20364F;
+      border: 1px solid #BBD8F5;
+      box-shadow: 0 4px 12px -4px rgba(217, 91, 117, 0.32);
     }
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
     }
     ::-webkit-scrollbar-track {
-      background: #F7FBFF;
+      background: #FFFFFF;
     }
     ::-webkit-scrollbar-thumb {
-      background: #B8D8F8;
+      background: #BBD8F5;
       border-radius: 9999px;
     }
   </style>
@@ -107,10 +106,10 @@
         </p>
       </div>
       <div class="flex items-center gap-2 shrink-0">
-        <button id="btn-install-pwa" type="button" onclick="triggerPwaInstall()" class="px-3 py-1.5 rounded-xl bg-pastelred hover:bg-pastelredDark text-white text-xs font-semibold transition cursor-pointer">
+        <button id="btn-install-pwa" onclick="triggerPwaInstall()" class="px-3 py-1.5 rounded-xl bg-pastelred hover:bg-pastelredDark text-white text-xs font-semibold transition cursor-pointer">
           Instal
         </button>
-        <button type="button" onclick="dismissInstallBanner()" aria-label="Tutup banner instal" class="p-1.5 rounded-xl text-inkmuted hover:bg-white/60 transition cursor-pointer">
+        <button onclick="dismissInstallBanner()" aria-label="Tutup banner instal" class="p-1.5 rounded-xl text-inkmuted hover:bg-white/60 transition cursor-pointer">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
@@ -118,7 +117,7 @@
   </div>
 
   <!-- Header Aplikasi -->
-  <header class="sticky top-0 z-30 bg-cream/95 backdrop-blur-md border-b border-[#D7E8FA]">
+  <header class="sticky top-0 z-30 bg-cream/95 backdrop-blur-md border-b border-[#D8E8F8]">
     <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
         <div class="w-10 h-10 rounded-2xl bg-babypink border border-babypinkDeep flex items-center justify-center text-pastelredDark shrink-0">
@@ -142,10 +141,10 @@
     </div>
   </header>
 
-  <!-- Toast Notifikasi -->
+  <!-- Toast Notifikasi (Pengganti alert) -->
   <div id="toast-box" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md pointer-events-none flex flex-col gap-2"></div>
 
-  <!-- Modal Konfirmasi Custom -->
+  <!-- Modal Konfirmasi Custom (Pengganti confirm) -->
   <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-inkwarm/40 backdrop-blur-xs p-4">
     <div class="soft-card rounded-3xl max-w-sm w-full p-5 space-y-4">
       <div class="flex items-start gap-3">
@@ -158,7 +157,7 @@
         </div>
       </div>
       <div class="flex items-center justify-end gap-2 pt-1">
-        <button type="button" onclick="closeConfirmModal()" class="px-4 py-2 rounded-2xl bg-creamSoft hover:bg-babypink text-inkwarm text-xs font-semibold border border-[#C7DCF2] transition cursor-pointer">
+        <button type="button" onclick="closeConfirmModal()" class="px-4 py-2 rounded-2xl bg-creamSoft hover:bg-babypink text-inkwarm text-xs font-semibold border border-[#D8E6F5] transition cursor-pointer">
           Batal
         </button>
         <button type="button" id="confirm-ok-btn" class="px-4 py-2 rounded-2xl bg-pastelred hover:bg-pastelredDark text-white text-xs font-semibold transition cursor-pointer">
@@ -192,7 +191,7 @@
         <canvas id="scanner-canvas" class="hidden"></canvas>
 
         <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-          <div class="w-60 h-28 border-2 border-babypink rounded-2xl shadow-[0_0_0_9999px_rgba(30,58,95,0.45)] relative">
+          <div class="w-60 h-28 border-2 border-babypink rounded-2xl shadow-[0_0_0_9999px_rgba(74,50,58,0.42)] relative">
             <span class="w-4 h-4 border-t-4 border-l-4 border-pastelred rounded-tl-lg absolute -top-0.5 -left-0.5"></span>
             <span class="w-4 h-4 border-t-4 border-r-4 border-pastelred rounded-tr-lg absolute -top-0.5 -right-0.5"></span>
             <span class="w-4 h-4 border-b-4 border-l-4 border-pastelred rounded-bl-lg absolute -bottom-0.5 -left-0.5"></span>
@@ -204,7 +203,7 @@
         </div>
       </div>
 
-      <!-- Fallback Input Manual -->
+      <!-- Fallback Input Manual / Tempel ID Pesanan atau Resi -->
       <div class="bg-babypink/55 border border-babypinkDeep rounded-2xl p-3.5 space-y-2.5">
         <label for="manual-scan-code" class="block text-xs font-semibold text-inkwarm">
           Input Manual / Tempel ID Pesanan atau No. Resi
@@ -214,7 +213,7 @@
             type="text"
             id="manual-scan-code"
             placeholder="Ketik atau tempel ID pesanan / resi..."
-            class="flex-1 min-w-0 px-3.5 py-2 rounded-2xl bg-cream border border-[#B8D8F8] text-xs sm:text-sm font-medium text-inkwarm focus:outline-none focus:border-pastelred"
+            class="flex-1 min-w-0 px-3.5 py-2 rounded-2xl bg-cream border border-[#C9DDF2] text-xs sm:text-sm font-medium text-inkwarm focus:outline-none focus:border-pastelred"
           />
           <button type="button" onclick="applyScannedCode(document.getElementById('manual-scan-code').value)" class="px-4 py-2 rounded-2xl bg-pastelred hover:bg-pastelredDark text-white text-xs font-semibold transition cursor-pointer shrink-0">
             Pakai ID
@@ -246,18 +245,14 @@
       <!-- 9 Kartu Ringkasan KPI -->
       <div id="kpi-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
 
-      <!-- Grafik Perbandingan Stok Bunga vs Stok Pita Tersedia -->
+      <!-- Grafik Perbandingan Stok Bunga vs Stok Pita Tersedia (Chart.js) -->
       <div class="soft-card rounded-3xl p-4 sm:p-5 space-y-3">
         <div>
           <h3 class="font-display font-bold text-base text-inkwarm">Grafik Perbandingan Stok Bunga Siap Dijual vs Stok Pita Tersedia</h3>
-          <p class="text-xs text-inkmuted">Menampilkan 13 warna standar (tooltip menampilkan format <strong>roll / tangkai</strong> tanpa desimal).</p>
+          <p class="text-xs text-inkmuted">Menampilkan 13 warna standar dalam satuan tangkai.</p>
         </div>
-        <div id="chart-container-box" class="relative h-64 sm:h-72 w-full">
+        <div class="relative h-64 sm:h-72 w-full">
           <canvas id="stock-comparison-chart"></canvas>
-          <div id="chart-fallback-note" class="hidden h-full flex flex-col items-center justify-center text-center px-4 bg-creamSoft rounded-2xl border border-dashed border-[#B8D8F8]">
-            <p class="text-xs font-semibold text-inkwarm">Grafik belum dapat dimuat (library Chart.js sedang tidak terjangkau).</p>
-            <p class="text-[11px] text-inkmuted mt-1">Data angka lengkap tetap tersedia pada 9 kartu KPI dan tabel 13 warna di bawah.</p>
-          </div>
         </div>
       </div>
 
@@ -266,28 +261,28 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <h3 class="font-display font-bold text-base text-inkwarm">Ringkasan Stok &amp; Status 13 Warna</h3>
-            <p class="text-xs text-inkmuted">Stok Pita ditampilkan dalam format bulat <strong>roll / tangkai</strong> tanpa desimal (1 roll = <span id="lbl-dash-per-roll">25</span> tangkai).</p>
+            <p class="text-xs text-inkmuted">Semua nilai dimulai dari 0 saat data stok dan transaksi kosong.</p>
           </div>
           <div class="flex flex-wrap gap-1.5 text-[11px]">
-            <span class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 font-semibold">KRITIS</span>
+            <span class="px-2.5 py-1 rounded-full bg-pastelred/20 text-pastelredDark font-semibold">KRITIS</span>
             <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 font-semibold">Waspada</span>
             <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-semibold">Aman</span>
           </div>
         </div>
 
         <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse min-w-[680px]">
+          <table class="w-full text-left border-collapse min-w-[650px]">
             <thead>
-              <tr class="border-b border-[#D7E8FA] text-[11px] font-semibold text-inkmuted bg-creamSoft">
+              <tr class="border-b border-[#DCEAF8] text-[11px] font-semibold text-inkmuted bg-creamSoft">
                 <th class="py-2.5 px-3 rounded-tl-2xl">Warna</th>
                 <th class="py-2.5 px-3 text-right">Stok Bunga</th>
-                <th class="py-2.5 px-3 text-right">Stok Pita (Roll / Tangkai)</th>
+                <th class="py-2.5 px-3 text-right">Stok Pita</th>
                 <th class="py-2.5 px-3 text-right">Pita Kirim</th>
                 <th class="py-2.5 px-3 text-right">Saran Restock</th>
                 <th class="py-2.5 px-3 rounded-tr-2xl">Status Stok</th>
               </tr>
             </thead>
-            <tbody id="dashboard-color-tbody" class="divide-y divide-[#EBF3FC] text-xs sm:text-sm"></tbody>
+            <tbody id="dashboard-color-tbody" class="divide-y divide-[#F8EBF0] text-xs sm:text-sm"></tbody>
           </table>
         </div>
       </div>
@@ -313,13 +308,13 @@
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label for="order-date" class="block text-xs font-semibold text-inkwarm mb-1">Tanggal Pesanan</label>
-              <input type="date" id="order-date" required class="w-full px-3.5 py-2.5 rounded-2xl bg-creamSoft border border-[#B8D8F8] text-xs sm:text-sm text-inkwarm focus:outline-none focus:border-pastelred" />
+              <input type="date" id="order-date" required class="w-full px-3.5 py-2.5 rounded-2xl bg-creamSoft border border-[#C9DDF2] text-xs sm:text-sm text-inkwarm focus:outline-none focus:border-pastelred" />
             </div>
 
             <div>
               <label for="order-id" class="block text-xs font-semibold text-inkwarm mb-1">ID Pesanan / Resi</label>
               <div class="flex gap-2">
-                <input type="text" id="order-id" required placeholder="Scan atau ketik ID pesanan" class="flex-1 min-w-0 px-3.5 py-2.5 rounded-2xl bg-creamSoft border border-[#B8D8F8] text-xs sm:text-sm font-semibold text-inkwarm focus:outline-none focus:border-pastelred" />
+                <input type="text" id="order-id" required placeholder="Scan atau ketik ID pesanan" class="flex-1 min-w-0 px-3.5 py-2.5 rounded-2xl bg-creamSoft border border-[#C9DDF2] text-xs sm:text-sm font-semibold text-inkwarm focus:outline-none focus:border-pastelred" />
                 <button type="button" onclick="openScannerModal()" title="Scan barcode resi" class="px-3 rounded-2xl bg-pastelred hover:bg-pastelredDark text-white transition cursor-pointer shrink-0">
                   <i data-lucide="scan-line" class="w-4 h-4"></i>
                 </button>
@@ -328,12 +323,12 @@
 
             <div>
               <label for="order-ship-date" class="block text-xs font-semibold text-inkwarm mb-1">Tanggal Kirim</label>
-              <input type="date" id="order-ship-date" required class="w-full px-3.5 py-2.5 rounded-2xl bg-creamSoft border border-[#B8D8F8] text-xs sm:text-sm text-inkwarm focus:outline-none focus:border-pastelred" />
+              <input type="date" id="order-ship-date" required class="w-full px-3.5 py-2.5 rounded-2xl bg-creamSoft border border-[#C9DDF2] text-xs sm:text-sm text-inkwarm focus:outline-none focus:border-pastelred" />
             </div>
           </div>
 
           <!-- Daftar Item Warna dalam 1 ID Pesanan -->
-          <div class="bg-babypink/45 border border-[#C7DCF2] rounded-2xl p-3.5 space-y-3">
+          <div class="bg-babypink/45 border border-[#C6DDF5] rounded-2xl p-3.5 space-y-3">
             <div class="flex items-center justify-between gap-2">
               <span class="text-xs font-bold text-inkwarm">Item Bunga dalam Pesanan (Bisa Banyak Warna)</span>
               <button type="button" onclick="addOrderItemRow()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-cream hover:bg-babypink text-pastelredDark text-xs font-bold border border-babypinkDeep transition cursor-pointer">
@@ -345,7 +340,7 @@
           </div>
 
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
-            <div class="bg-creamSoft rounded-2xl px-4 py-2.5 border border-[#D7E8FA] flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+            <div class="bg-creamSoft rounded-2xl px-4 py-2.5 border border-[#DCEAF8] flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
               <span>Total Tangkai: <strong id="form-preview-qty" class="text-inkwarm">0 tangkai</strong></span>
               <span>Omzet Input: <strong id="form-preview-omzet" class="text-pastelredDark">Rp0</strong></span>
               <span class="text-[11px] text-inkmuted">Potongan tetap &amp; packing dihitung 1x pada baris pertama ID Pesanan</span>
@@ -370,14 +365,14 @@
           </div>
           <div class="relative w-full sm:w-64">
             <i data-lucide="search" class="w-4 h-4 text-inkmuted absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-            <input type="text" id="sales-filter" oninput="renderSalesSection()" placeholder="Cari ID pesanan / warna..." class="w-full pl-9 pr-3.5 py-2 rounded-2xl bg-creamSoft border border-[#B8D8F8] text-xs text-inkwarm focus:outline-none focus:border-pastelred" />
+            <input type="text" id="sales-filter" oninput="renderSalesSection()" placeholder="Cari ID pesanan / warna..." class="w-full pl-9 pr-3.5 py-2 rounded-2xl bg-creamSoft border border-[#C9DDF2] text-xs text-inkwarm focus:outline-none focus:border-pastelred" />
           </div>
         </div>
 
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse min-w-[860px]">
             <thead>
-              <tr class="border-b border-[#D7E8FA] text-[11px] font-semibold text-inkmuted bg-creamSoft">
+              <tr class="border-b border-[#DCEAF8] text-[11px] font-semibold text-inkmuted bg-creamSoft">
                 <th class="py-2.5 px-2.5 rounded-tl-2xl">Tgl Pesan</th>
                 <th class="py-2.5 px-2.5">ID Pesanan</th>
                 <th class="py-2.5 px-2.5">Tgl Kirim</th>
@@ -392,7 +387,7 @@
                 <th class="py-2.5 px-2.5 text-center rounded-tr-2xl">Aksi</th>
               </tr>
             </thead>
-            <tbody id="sales-history-tbody" class="divide-y divide-[#EBF3FC] text-xs"></tbody>
+            <tbody id="sales-history-tbody" class="divide-y divide-[#F8EBF0] text-xs"></tbody>
           </table>
         </div>
       </div>
@@ -401,27 +396,20 @@
     <!-- ==================== TAB 3: PRODUKSI ==================== -->
     <section id="view-produksi" class="tab-view hidden space-y-5">
       <div class="soft-card rounded-3xl p-4 sm:p-5 space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div>
-            <h2 class="font-display font-bold text-base sm:text-lg text-inkwarm">Riwayat &amp; Input Produksi Bunga Harian</h2>
-            <p class="text-xs text-inkmuted">
-              Setiap produksi otomatis <strong>menambah Stok Bunga (+tangkai)</strong> dan <strong>mengurangi Stok Pita (-roll/tangkai)</strong> dengan konversi 1 roll = <span id="lbl-prod-per-roll">25</span> tangkai.
-            </p>
-          </div>
-          <span id="prod-ribbon-preview" class="px-3 py-1.5 rounded-2xl bg-babypink/70 border border-babypinkDeep text-xs font-bold text-pastelredDark self-start sm:self-auto">
-            Pemakaian pita: 0 roll
-          </span>
+        <div>
+          <h2 class="font-display font-bold text-base sm:text-lg text-inkwarm">Riwayat &amp; Input Produksi Bunga Harian</h2>
+          <p class="text-xs text-inkmuted">Target otomatis dihitung dari pesanan warna yang sama pada hari sebelumnya (H-1) sesuai rentang riwayat prediksi.</p>
         </div>
 
         <form onsubmit="handleProductionSubmit(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
           <div>
             <label for="prod-date" class="block text-xs font-semibold text-inkwarm mb-1">Tanggal Produksi</label>
-            <input type="date" id="prod-date" required onchange="refreshProductionTarget()" class="w-full px-3.5 py-2.5 rounded-2xl bg-creamSoft border border-[#B8D8F8] text-xs sm:text-sm text-inkwarm" />
+            <input type="date" id="prod-date" required onchange="refreshProductionTarget()" class="w-full px-3.5 py-2.5 rounded-2xl bg-creamSoft border border-[#C9DDF2] text-xs sm:text-sm text-inkwarm" />
           </div>
 
           <div>
             <label for="prod-color" class="block text-xs font-semibold text-inkwarm mb-1">Warna Bunga</label>
-            <select id="prod-color" onchange="refreshProductionTarget()" class="w-full px-3.5 py-2.5 rounded-2xl bg-creamSoft border border-[#B8D8F8] text-xs sm:text-sm font-medium text-inkwarm"></select>
+            <select id="prod-color" onchange="refreshProductionTarget()" class="w-full px-3.5 py-2.5 rounded-2xl bg-creamSoft border border-[#C9DDF2] text-xs sm:text-sm font-medium text-inkwarm"></select>
           </div>
 
           <div>
@@ -432,8 +420,8 @@
           </div>
 
           <div>
-            <label for="prod-qty" class="block text-xs font-semibold text-inkwarm mb-1">Jumlah Diproduksi (Tangkai)</label>
-            <input type="number" id="prod-qty" min="1" required placeholder="0" oninput="updateProductionRibbonPreview()" class="w-full px-3.5 py-2.5 rounded-2xl bg-creamSoft border border-[#B8D8F8] text-xs sm:text-sm font-semibold text-inkwarm" />
+            <label for="prod-qty" class="block text-xs font-semibold text-inkwarm mb-1">Jumlah Diproduksi</label>
+            <input type="number" id="prod-qty" min="1" required placeholder="0" class="w-full px-3.5 py-2.5 rounded-2xl bg-creamSoft border border-[#C9DDF2] text-xs sm:text-sm font-semibold text-inkwarm" />
           </div>
 
           <button type="submit" class="w-full py-2.5 px-4 rounded-2xl bg-pastelred hover:bg-pastelredDark text-white text-xs sm:text-sm font-bold transition cursor-pointer">
@@ -445,19 +433,18 @@
       <div class="soft-card rounded-3xl p-4 sm:p-5 space-y-3">
         <h3 class="font-display font-bold text-base text-inkwarm">Riwayat Produksi Harian</h3>
         <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse min-w-[660px]">
+          <table class="w-full text-left border-collapse min-w-[560px]">
             <thead>
-              <tr class="border-b border-[#D7E8FA] text-[11px] font-semibold text-inkmuted bg-creamSoft">
+              <tr class="border-b border-[#DCEAF8] text-[11px] font-semibold text-inkmuted bg-creamSoft">
                 <th class="py-2.5 px-3 rounded-tl-2xl">Tanggal</th>
                 <th class="py-2.5 px-3">Warna Bunga</th>
                 <th class="py-2.5 px-3 text-right">Target H-1</th>
                 <th class="py-2.5 px-3 text-right">Diproduksi</th>
-                <th class="py-2.5 px-3 text-right">Pita Terpakai</th>
-                <th class="py-2.5 px-3 text-right">Selisih Target</th>
+                <th class="py-2.5 px-3 text-right">Selisih</th>
                 <th class="py-2.5 px-3 text-center rounded-tr-2xl">Aksi</th>
               </tr>
             </thead>
-            <tbody id="production-tbody" class="divide-y divide-[#EBF3FC] text-xs sm:text-sm"></tbody>
+            <tbody id="production-tbody" class="divide-y divide-[#F8EBF0] text-xs sm:text-sm"></tbody>
           </table>
         </div>
       </div>
@@ -466,30 +453,28 @@
     <!-- ==================== TAB 4: STOK BUNGA & PITA, CHECKOUT PITA & IKLAN ==================== -->
     <section id="view-stok-iklan" class="tab-view hidden space-y-5">
       <div class="soft-card rounded-3xl p-4 sm:p-5 space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div>
-            <h2 class="font-display font-bold text-base sm:text-lg text-inkwarm">Stok Bunga Siap Dijual &amp; Stok Pita (Roll / Tangkai)</h2>
-            <p class="text-xs text-inkmuted">
-              Isi <strong>Awal Bunga (tangkai)</strong> dan <strong>Awal Pita (roll &amp; tangkai)</strong>. Sisa pita otomatis ditampilkan tanpa desimal (misal <strong>1 roll 12 tangkai</strong>; 1 roll = <span id="lbl-stock-per-roll">25</span> tangkai).
-            </p>
-          </div>
+        <div>
+          <h2 class="font-display font-bold text-base sm:text-lg text-inkwarm">Stok Bunga Siap Dijual &amp; Stok Pita (13 Warna)</h2>
+          <p class="text-xs text-inkmuted">
+            Stok awal bunga dan stok awal pita dimulai dari <strong>0</strong>. Anda bisa mengubah stok awal langsung pada kolom input di bawah.
+          </p>
         </div>
 
         <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse min-w-[880px]">
+          <table class="w-full text-left border-collapse min-w-[780px]">
             <thead>
-              <tr class="border-b border-[#D7E8FA] text-[11px] font-semibold text-inkmuted bg-creamSoft">
+              <tr class="border-b border-[#DCEAF8] text-[11px] font-semibold text-inkmuted bg-creamSoft">
                 <th class="py-2.5 px-2.5 rounded-tl-2xl">Warna</th>
-                <th class="py-2.5 px-2.5 text-right">Awal Bunga (Tangkai)</th>
+                <th class="py-2.5 px-2.5 text-right">Awal Bunga</th>
                 <th class="py-2.5 px-2.5 text-right">Stok Bunga</th>
-                <th class="py-2.5 px-2.5 text-center">Awal Pita (Roll | Tangkai)</th>
-                <th class="py-2.5 px-2.5 text-right">Stok Pita (Roll / Tangkai)</th>
+                <th class="py-2.5 px-2.5 text-right">Awal Pita</th>
+                <th class="py-2.5 px-2.5 text-right">Stok Pita</th>
                 <th class="py-2.5 px-2.5 text-right">Pita Kirim</th>
                 <th class="py-2.5 px-2.5 text-right">Saran Restock</th>
                 <th class="py-2.5 px-2.5 rounded-tr-2xl">Status</th>
               </tr>
             </thead>
-            <tbody id="stock-combined-tbody" class="divide-y divide-[#EBF3FC] text-xs"></tbody>
+            <tbody id="stock-combined-tbody" class="divide-y divide-[#F8EBF0] text-xs"></tbody>
           </table>
         </div>
       </div>
@@ -498,26 +483,26 @@
         <!-- Riwayat Checkout Pita -->
         <div class="soft-card rounded-3xl p-4 sm:p-5 space-y-4">
           <div>
-            <h3 class="font-display font-bold text-base text-inkwarm">Checkout Pita (Satuan Roll)</h3>
-            <p class="text-xs text-inkmuted">Catat pembelian roll pita. Klik <strong>Terima</strong> saat paket tiba untuk menambah Stok Pita.</p>
+            <h3 class="font-display font-bold text-base text-inkwarm">Checkout Pita (ribbonCheckouts)</h3>
+            <p class="text-xs text-inkmuted">Catat pembelian roll pita. Klik <strong>Terima</strong> saat paket pita sudah tiba.</p>
           </div>
 
           <form onsubmit="handleCheckoutSubmit(event)" class="grid grid-cols-2 gap-2.5">
             <div>
               <label for="co-date" class="block text-[11px] font-semibold text-inkwarm mb-1">Tanggal</label>
-              <input type="date" id="co-date" required class="w-full px-3 py-2 rounded-2xl bg-creamSoft border border-[#B8D8F8] text-xs text-inkwarm" />
+              <input type="date" id="co-date" required class="w-full px-3 py-2 rounded-2xl bg-creamSoft border border-[#C9DDF2] text-xs text-inkwarm" />
             </div>
             <div>
               <label for="co-color" class="block text-[11px] font-semibold text-inkwarm mb-1">Warna Pita</label>
-              <select id="co-color" class="w-full px-3 py-2 rounded-2xl bg-creamSoft border border-[#B8D8F8] text-xs font-medium text-inkwarm"></select>
+              <select id="co-color" class="w-full px-3 py-2 rounded-2xl bg-creamSoft border border-[#C9DDF2] text-xs font-medium text-inkwarm"></select>
             </div>
             <div>
               <label for="co-code" class="block text-[11px] font-semibold text-inkwarm mb-1">Kode / Resi PO</label>
-              <input type="text" id="co-code" required placeholder="PO-01" class="w-full px-3 py-2 rounded-2xl bg-creamSoft border border-[#B8D8F8] text-xs text-inkwarm" />
+              <input type="text" id="co-code" required placeholder="PO-01" class="w-full px-3 py-2 rounded-2xl bg-creamSoft border border-[#C9DDF2] text-xs text-inkwarm" />
             </div>
             <div>
               <label for="co-rolls" class="block text-[11px] font-semibold text-inkwarm mb-1">Jumlah Roll</label>
-              <input type="number" id="co-rolls" min="1" required placeholder="0" class="w-full px-3 py-2 rounded-2xl bg-creamSoft border border-[#B8D8F8] text-xs font-semibold text-inkwarm" />
+              <input type="number" id="co-rolls" min="1" required placeholder="0" class="w-full px-3 py-2 rounded-2xl bg-creamSoft border border-[#C9DDF2] text-xs font-semibold text-inkwarm" />
             </div>
             <button type="submit" class="col-span-2 py-2.5 rounded-2xl bg-pastelred hover:bg-pastelredDark text-white text-xs font-bold transition cursor-pointer">
               + Simpan Checkout Pita
@@ -527,15 +512,15 @@
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs">
               <thead>
-                <tr class="border-b border-[#D7E8FA] text-[11px] text-inkmuted bg-creamSoft">
+                <tr class="border-b border-[#DCEAF8] text-[11px] text-inkmuted bg-creamSoft">
                   <th class="py-2 px-2 rounded-tl-xl">Kode / Tgl</th>
                   <th class="py-2 px-2">Warna</th>
-                  <th class="py-2 px-2 text-right">Jumlah</th>
+                  <th class="py-2 px-2 text-right">Roll</th>
                   <th class="py-2 px-2">Status</th>
                   <th class="py-2 px-2 text-right rounded-tr-xl">Aksi</th>
                 </tr>
               </thead>
-              <tbody id="checkout-list-tbody" class="divide-y divide-[#EBF3FC]"></tbody>
+              <tbody id="checkout-list-tbody" class="divide-y divide-[#F8EBF0]"></tbody>
             </table>
           </div>
         </div>
@@ -543,18 +528,18 @@
         <!-- Riwayat Biaya Iklan Harian -->
         <div class="soft-card rounded-3xl p-4 sm:p-5 space-y-4">
           <div>
-            <h3 class="font-display font-bold text-base text-inkwarm">Riwayat Biaya Iklan Harian</h3>
+            <h3 class="font-display font-bold text-base text-inkwarm">Riwayat Biaya Iklan Harian (ads)</h3>
             <p class="text-xs text-inkmuted">Biaya iklan masuk ke Dashboard dan memengaruhi Perkiraan Keuntungan Bersih.</p>
           </div>
 
           <form onsubmit="handleAdSubmit(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-end">
             <div>
               <label for="ad-date" class="block text-[11px] font-semibold text-inkwarm mb-1">Tanggal</label>
-              <input type="date" id="ad-date" required class="w-full px-3 py-2 rounded-2xl bg-creamSoft border border-[#B8D8F8] text-xs text-inkwarm" />
+              <input type="date" id="ad-date" required class="w-full px-3 py-2 rounded-2xl bg-creamSoft border border-[#C9DDF2] text-xs text-inkwarm" />
             </div>
             <div>
               <label for="ad-amount" class="block text-[11px] font-semibold text-inkwarm mb-1">Biaya Iklan (Rp)</label>
-              <input type="number" id="ad-amount" min="0" required placeholder="0" class="w-full px-3 py-2 rounded-2xl bg-creamSoft border border-[#B8D8F8] text-xs font-semibold text-inkwarm" />
+              <input type="number" id="ad-amount" min="0" required placeholder="0" class="w-full px-3 py-2 rounded-2xl bg-creamSoft border border-[#C9DDF2] text-xs font-semibold text-inkwarm" />
             </div>
             <button type="submit" class="py-2 px-3 rounded-2xl bg-pastelred hover:bg-pastelredDark text-white text-xs font-bold transition cursor-pointer">
               + Tambah Iklan
@@ -564,13 +549,13 @@
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs sm:text-sm">
               <thead>
-                <tr class="border-b border-[#D7E8FA] text-[11px] text-inkmuted bg-creamSoft">
+                <tr class="border-b border-[#DCEAF8] text-[11px] text-inkmuted bg-creamSoft">
                   <th class="py-2 px-2.5 rounded-tl-xl">Tanggal</th>
                   <th class="py-2 px-2.5 text-right">Biaya Iklan</th>
                   <th class="py-2 px-2.5 text-center rounded-tr-xl">Hapus</th>
                 </tr>
               </thead>
-              <tbody id="ads-list-tbody" class="divide-y divide-[#EBF3FC]"></tbody>
+              <tbody id="ads-list-tbody" class="divide-y divide-[#F8EBF0]"></tbody>
             </table>
           </div>
         </div>
@@ -590,7 +575,7 @@
               <i data-lucide="download" class="w-4 h-4 text-pastelredDark"></i>
               <span>Export CSV</span>
             </button>
-            <button type="button" onclick="confirmResetAllData()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-creamSoft hover:bg-pastelred/15 text-pastelredDark text-xs font-bold border border-[#B8D8F8] transition cursor-pointer">
+            <button type="button" onclick="confirmResetAllData()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-creamSoft hover:bg-pastelred/15 text-pastelredDark text-xs font-bold border border-[#C9DDF2] transition cursor-pointer">
               <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
               <span>Reset Data</span>
             </button>
@@ -601,47 +586,47 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
             <div>
               <label for="cfg-max-rolls" class="block text-xs font-semibold text-inkwarm mb-1">Kapasitas Maks. Stok Pita (Roll)</label>
-              <input type="number" id="cfg-max-rolls" min="1" required class="w-full px-3 py-2 rounded-2xl bg-creamSoft border border-[#B8D8F8] text-xs sm:text-sm font-semibold text-inkwarm" />
+              <input type="number" id="cfg-max-rolls" min="1" required class="w-full px-3 py-2 rounded-2xl bg-creamSoft border border-[#C9DDF2] text-xs sm:text-sm font-semibold text-inkwarm" />
             </div>
 
             <div>
-              <label for="cfg-per-roll" class="block text-xs font-semibold text-inkwarm mb-1">Konversi Pita per Roll (Tangkai)</label>
-              <input type="number" id="cfg-per-roll" min="1" required class="w-full px-3 py-2 rounded-2xl bg-creamSoft border border-[#B8D8F8] text-xs sm:text-sm font-semibold text-inkwarm" />
+              <label for="cfg-per-roll" class="block text-xs font-semibold text-inkwarm mb-1">Pita per Roll (Tangkai)</label>
+              <input type="number" id="cfg-per-roll" min="1" required class="w-full px-3 py-2 rounded-2xl bg-creamSoft border border-[#C9DDF2] text-xs sm:text-sm font-semibold text-inkwarm" />
             </div>
 
             <div>
-              <label for="cfg-yield-per-roll" class="block text-xs font-semibold text-inkwarm mb-1">Hasil Bunga HPP per Roll (Tangkai)</label>
-              <input type="number" id="cfg-yield-per-roll" min="0.1" step="0.1" required class="w-full px-3 py-2 rounded-2xl bg-creamSoft border border-[#B8D8F8] text-xs sm:text-sm font-semibold text-inkwarm" />
+              <label for="cfg-yield-per-roll" class="block text-xs font-semibold text-inkwarm mb-1">Hasil Bunga per Roll (Tangkai)</label>
+              <input type="number" id="cfg-yield-per-roll" min="0.1" step="0.1" required class="w-full px-3 py-2 rounded-2xl bg-creamSoft border border-[#C9DDF2] text-xs sm:text-sm font-semibold text-inkwarm" />
             </div>
 
             <div>
               <label for="cfg-ship-days" class="block text-xs font-semibold text-inkwarm mb-1">Estimasi Pengiriman Pita (Hari)</label>
-              <input type="number" id="cfg-ship-days" min="1" required class="w-full px-3 py-2 rounded-2xl bg-creamSoft border border-[#B8D8F8] text-xs sm:text-sm font-semibold text-inkwarm" />
+              <input type="number" id="cfg-ship-days" min="1" required class="w-full px-3 py-2 rounded-2xl bg-creamSoft border border-[#C9DDF2] text-xs sm:text-sm font-semibold text-inkwarm" />
             </div>
 
             <div>
               <label for="cfg-history-days" class="block text-xs font-semibold text-inkwarm mb-1">Riwayat Penjualan Prediksi (Hari)</label>
-              <input type="number" id="cfg-history-days" min="1" required class="w-full px-3 py-2 rounded-2xl bg-creamSoft border border-[#B8D8F8] text-xs sm:text-sm font-semibold text-inkwarm" />
+              <input type="number" id="cfg-history-days" min="1" required class="w-full px-3 py-2 rounded-2xl bg-creamSoft border border-[#C9DDF2] text-xs sm:text-sm font-semibold text-inkwarm" />
             </div>
 
             <div>
               <label for="cfg-admin-pct" class="block text-xs font-semibold text-inkwarm mb-1">Admin Marketplace (%)</label>
-              <input type="number" id="cfg-admin-pct" min="0" max="100" step="0.1" required class="w-full px-3 py-2 rounded-2xl bg-creamSoft border border-[#B8D8F8] text-xs sm:text-sm font-semibold text-inkwarm" />
+              <input type="number" id="cfg-admin-pct" min="0" max="100" step="0.1" required class="w-full px-3 py-2 rounded-2xl bg-creamSoft border border-[#C9DDF2] text-xs sm:text-sm font-semibold text-inkwarm" />
             </div>
 
             <div>
               <label for="cfg-fixed-fee" class="block text-xs font-semibold text-inkwarm mb-1">Potongan Tetap (Rp)</label>
-              <input type="number" id="cfg-fixed-fee" min="0" required class="w-full px-3 py-2 rounded-2xl bg-creamSoft border border-[#B8D8F8] text-xs sm:text-sm font-semibold text-inkwarm" />
+              <input type="number" id="cfg-fixed-fee" min="0" required class="w-full px-3 py-2 rounded-2xl bg-creamSoft border border-[#C9DDF2] text-xs sm:text-sm font-semibold text-inkwarm" />
             </div>
 
             <div>
               <label for="cfg-packing-fee" class="block text-xs font-semibold text-inkwarm mb-1">Biaya Packing (Rp)</label>
-              <input type="number" id="cfg-packing-fee" min="0" required class="w-full px-3 py-2 rounded-2xl bg-creamSoft border border-[#B8D8F8] text-xs sm:text-sm font-semibold text-inkwarm" />
+              <input type="number" id="cfg-packing-fee" min="0" required class="w-full px-3 py-2 rounded-2xl bg-creamSoft border border-[#C9DDF2] text-xs sm:text-sm font-semibold text-inkwarm" />
             </div>
 
             <div>
               <label for="cfg-price-plain" class="block text-xs font-semibold text-inkwarm mb-1">Harga Jual Tanpa Glitter (Rp)</label>
-              <input type="number" id="cfg-price-plain" min="0" required class="w-full px-3 py-2 rounded-2xl bg-creamSoft border border-[#B8D8F8] text-xs sm:text-sm font-bold text-inkwarm" />
+              <input type="number" id="cfg-price-plain" min="0" required class="w-full px-3 py-2 rounded-2xl bg-creamSoft border border-[#C9DDF2] text-xs sm:text-sm font-bold text-inkwarm" />
             </div>
 
             <div>
@@ -651,37 +636,37 @@
 
             <div>
               <label for="cfg-ribbon-price" class="block text-xs font-semibold text-inkwarm mb-1">Harga Pita per Roll (Rp)</label>
-              <input type="number" id="cfg-ribbon-price" min="0" required class="w-full px-3 py-2 rounded-2xl bg-creamSoft border border-[#B8D8F8] text-xs sm:text-sm font-semibold text-inkwarm" />
+              <input type="number" id="cfg-ribbon-price" min="0" required class="w-full px-3 py-2 rounded-2xl bg-creamSoft border border-[#C9DDF2] text-xs sm:text-sm font-semibold text-inkwarm" />
             </div>
 
             <div>
               <label for="cfg-skewer-1000" class="block text-xs font-semibold text-inkwarm mb-1">Tusuk Sate per 1.000 (Rp)</label>
-              <input type="number" id="cfg-skewer-1000" min="0" required class="w-full px-3 py-2 rounded-2xl bg-creamSoft border border-[#B8D8F8] text-xs sm:text-sm font-semibold text-inkwarm" />
+              <input type="number" id="cfg-skewer-1000" min="0" required class="w-full px-3 py-2 rounded-2xl bg-creamSoft border border-[#C9DDF2] text-xs sm:text-sm font-semibold text-inkwarm" />
             </div>
 
             <div>
               <label for="cfg-glue-1000" class="block text-xs font-semibold text-inkwarm mb-1">Lem Fox 700g per 1.000 Tangkai (Rp)</label>
-              <input type="number" id="cfg-glue-1000" min="0" required class="w-full px-3 py-2 rounded-2xl bg-creamSoft border border-[#B8D8F8] text-xs sm:text-sm font-semibold text-inkwarm" />
+              <input type="number" id="cfg-glue-1000" min="0" required class="w-full px-3 py-2 rounded-2xl bg-creamSoft border border-[#C9DDF2] text-xs sm:text-sm font-semibold text-inkwarm" />
             </div>
 
             <div>
               <label for="cfg-base-wage" class="block text-xs font-semibold text-inkwarm mb-1">Upah Pekerja Dasar (Rp)</label>
-              <input type="number" id="cfg-base-wage" min="0" required class="w-full px-3 py-2 rounded-2xl bg-creamSoft border border-[#B8D8F8] text-xs sm:text-sm font-semibold text-inkwarm" />
+              <input type="number" id="cfg-base-wage" min="0" required class="w-full px-3 py-2 rounded-2xl bg-creamSoft border border-[#C9DDF2] text-xs sm:text-sm font-semibold text-inkwarm" />
             </div>
 
             <div>
               <label for="cfg-glitter-wage" class="block text-xs font-semibold text-inkwarm mb-1">Tambahan Upah Glitter (Rp)</label>
-              <input type="number" id="cfg-glitter-wage" min="0" required class="w-full px-3 py-2 rounded-2xl bg-creamSoft border border-[#B8D8F8] text-xs sm:text-sm font-semibold text-inkwarm" />
+              <input type="number" id="cfg-glitter-wage" min="0" required class="w-full px-3 py-2 rounded-2xl bg-creamSoft border border-[#C9DDF2] text-xs sm:text-sm font-semibold text-inkwarm" />
             </div>
 
             <div>
               <label for="cfg-glitter-1000" class="block text-xs font-semibold text-inkwarm mb-1">Biaya Glitter per 1.000 Tangkai (Rp)</label>
-              <input type="number" id="cfg-glitter-1000" min="0" required class="w-full px-3 py-2 rounded-2xl bg-creamSoft border border-[#B8D8F8] text-xs sm:text-sm font-semibold text-inkwarm" />
+              <input type="number" id="cfg-glitter-1000" min="0" required class="w-full px-3 py-2 rounded-2xl bg-creamSoft border border-[#C9DDF2] text-xs sm:text-sm font-semibold text-inkwarm" />
             </div>
           </div>
 
           <!-- Ringkasan HPP Otomatis per Tangkai -->
-          <div id="hpp-formula-summary" class="bg-babypink/45 border border-[#C7DCF2] rounded-2xl p-3.5 text-xs text-inkwarm flex flex-wrap items-center justify-between gap-2"></div>
+          <div id="hpp-formula-summary" class="bg-babypink/45 border border-[#C6DDF5] rounded-2xl p-3.5 text-xs text-inkwarm flex flex-wrap items-center justify-between gap-2"></div>
 
           <div class="flex justify-end pt-1">
             <button type="submit" class="px-6 py-2.5 rounded-2xl bg-pastelred hover:bg-pastelredDark text-white text-xs sm:text-sm font-bold transition cursor-pointer">
@@ -695,7 +680,7 @@
   </main>
 
   <!-- Navigasi Tab Bawah (5 Tab) -->
-  <nav aria-label="Navigasi utama" class="fixed bottom-0 inset-x-0 z-30 bg-cream/95 backdrop-blur-md border-t border-[#D7E8FA] shadow-[0_-6px_20px_-10px_rgba(30,58,95,0.14)]">
+  <nav aria-label="Navigasi utama" class="fixed bottom-0 inset-x-0 z-30 bg-cream/95 backdrop-blur-md border-t border-[#F4DCE4] shadow-[0_-6px_20px_-10px_rgba(74,50,58,0.14)]">
     <div class="max-w-6xl mx-auto px-2 py-1.5 grid grid-cols-5 gap-1">
       <button type="button" onclick="switchTab('dashboard')" data-nav="dashboard" class="bottom-nav-btn nav-active flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl text-[10px] sm:text-xs font-semibold transition cursor-pointer">
         <i data-lucide="layout-dashboard" class="w-4 h-4 mb-0.5"></i>
@@ -726,7 +711,7 @@
 
   <script>
     // ==================== KONSTANTA & STATE AWAL (KOSONG / 0) ====================
-    const STORAGE_KEY = 'niss_florist_roll_stem_v4_blue';
+    const STORAGE_KEY = 'niss_florist_empty_init_v1';
 
     const STANDARD_COLORS = [
       { name: 'Baby Pink', swatch: '#F8BBD0' },
@@ -744,44 +729,17 @@
       { name: 'Ungu', swatch: '#B39DDB' },
     ];
 
-    function setElText(id, text) {
-      const el = document.getElementById(id);
-      if (el) el.textContent = text;
-    }
-
-    function setElHTML(id, html) {
-      const el = document.getElementById(id);
-      if (el) el.innerHTML = html;
-    }
-
-    function refreshIconsSafe() {
-      try {
-        if (window.lucide && typeof window.lucide.createIcons === 'function') {
-          window.lucide.createIcons();
-        }
-      } catch (e) {}
-    }
-
     function todayISO() {
-      try {
-        const now = new Date();
-        const tzOffsetMs = now.getTimezoneOffset() * 60000;
-        return new Date(now.getTime() - tzOffsetMs).toISOString().split('T')[0];
-      } catch (e) {
-        return '2026-12-06';
-      }
+      const now = new Date();
+      const tzOffsetMs = now.getTimezoneOffset() * 60000;
+      return new Date(now.getTime() - tzOffsetMs).toISOString().split('T')[0];
     }
 
     function yesterdayISO(dateStr) {
-      try {
-        const base = dateStr ? new Date(dateStr + 'T12:00:00') : new Date();
-        if (Number.isNaN(base.getTime())) return todayISO();
-        base.setDate(base.getDate() - 1);
-        const tzOffsetMs = base.getTimezoneOffset() * 60000;
-        return new Date(base.getTime() - tzOffsetMs).toISOString().split('T')[0];
-      } catch (e) {
-        return todayISO();
-      }
+      const base = dateStr ? new Date(dateStr + 'T12:00:00') : new Date();
+      base.setDate(base.getDate() - 1);
+      const tzOffsetMs = base.getTimezoneOffset() * 60000;
+      return new Date(base.getTime() - tzOffsetMs).toISOString().split('T')[0];
     }
 
     function createEmptyColorMap() {
@@ -792,12 +750,13 @@
       return map;
     }
 
+    // Seluruh transaksi dan stok awal dikosongkan ([] atau 0)
     function createEmptyState() {
       return {
         settings: {
           maxRolls: 50,
           ribbonPerRoll: 25,
-          yieldPerRoll: 25.5,
+          yieldPerRoll: 25,
           shippingDays: 4,
           historyDays: 7,
           adminPct: 24,
@@ -813,8 +772,7 @@
           glitterPer1000: 95000,
         },
         initFlowerStock: createEmptyColorMap(),
-        initRibbonRolls: createEmptyColorMap(),
-        initRibbonStems: createEmptyColorMap(),
+        initRibbonStock: createEmptyColorMap(),
         sales: [],
         production: [],
         ribbonCheckouts: [],
@@ -837,14 +795,13 @@
         const parsed = JSON.parse(raw);
         const empty = createEmptyState();
         return {
-          settings: { ...empty.settings, ...(parsed && typeof parsed.settings === 'object' ? parsed.settings : {}) },
-          initFlowerStock: { ...empty.initFlowerStock, ...(parsed && typeof parsed.initFlowerStock === 'object' ? parsed.initFlowerStock : {}) },
-          initRibbonRolls: { ...empty.initRibbonRolls, ...(parsed && typeof parsed.initRibbonRolls === 'object' ? parsed.initRibbonRolls : {}) },
-          initRibbonStems: { ...empty.initRibbonStems, ...(parsed && typeof parsed.initRibbonStems === 'object' ? parsed.initRibbonStems : {}) },
-          sales: Array.isArray(parsed && parsed.sales) ? parsed.sales : [],
-          production: Array.isArray(parsed && parsed.production) ? parsed.production : [],
-          ribbonCheckouts: Array.isArray(parsed && parsed.ribbonCheckouts) ? parsed.ribbonCheckouts : [],
-          ads: Array.isArray(parsed && parsed.ads) ? parsed.ads : [],
+          settings: { ...empty.settings, ...(parsed.settings || {}) },
+          initFlowerStock: { ...empty.initFlowerStock, ...(parsed.initFlowerStock || {}) },
+          initRibbonStock: { ...empty.initRibbonStock, ...(parsed.initRibbonStock || {}) },
+          sales: Array.isArray(parsed.sales) ? parsed.sales : [],
+          production: Array.isArray(parsed.production) ? parsed.production : [],
+          ribbonCheckouts: Array.isArray(parsed.ribbonCheckouts) ? parsed.ribbonCheckouts : [],
+          ads: Array.isArray(parsed.ads) ? parsed.ads : [],
         };
       } catch (err) {
         return createEmptyState();
@@ -859,7 +816,7 @@
       }
     }
 
-    // ==================== HELPER FORMAT & KONVERSI ROLL / TANGKAI ====================
+    // ==================== HELPER FORMAT & UI ====================
     function formatIDR(value) {
       const n = Math.round(Number(value) || 0);
       const sign = n < 0 ? '-' : '';
@@ -873,31 +830,23 @@
     }
 
     function formatNumber(value) {
-      return Math.round(Number(value) || 0).toLocaleString('id-ID');
+      return (Number(value) || 0).toLocaleString('id-ID');
     }
 
-    function formatRollAndStems(totalStems, perRoll = Number(state.settings.ribbonPerRoll) || 25) {
-      const step = Math.max(1, Math.round(Number(perRoll) || 25));
-      const raw = Math.round(Number(totalStems) || 0);
-      if (raw === 0) return '0 roll';
-
-      const sign = raw < 0 ? '-' : '';
-      const absStems = Math.abs(raw);
-      const rolls = Math.floor(absStems / step);
-      const remStems = absStems % step;
-
-      if (rolls > 0 && remStems > 0) {
-        return `${sign}${rolls.toLocaleString('id-ID')} roll ${remStems.toLocaleString('id-ID')} tangkai`;
-      }
-      if (rolls > 0) {
-        return `${sign}${rolls.toLocaleString('id-ID')} roll`;
-      }
-      return `${sign}${remStems.toLocaleString('id-ID')} tangkai`;
+    // Stok pita ditampilkan sebagai roll utuh + sisa tangkai (1 roll = 25 tangkai).
+    function formatRibbonStock(stems) {
+      const total = Math.max(0, Math.floor(Number(stems) || 0));
+      const perRoll = Math.max(1, Math.floor(Number(state.settings.ribbonPerRoll) || 25));
+      const rolls = Math.floor(total / perRoll);
+      const remainder = total % perRoll;
+      if (rolls && remainder) return `${formatNumber(rolls)} roll + ${formatNumber(remainder)} tangkai`;
+      if (rolls) return `${formatNumber(rolls)} roll`;
+      return `${formatNumber(remainder)} tangkai`;
     }
 
     function computeUnitHPP(variant) {
       const s = state.settings;
-      const yieldQty = Math.max(0.01, Number(s.yieldPerRoll) || 25.5);
+      const yieldQty = Math.max(0.01, Number(s.yieldPerRoll) || 25);
       const ribbonCostPerStem = (Number(s.ribbonPrice) || 0) / yieldQty;
       const skewerCostPerStem = (Number(s.skewerPer1000) || 0) / 1000;
       const glueCostPerStem = (Number(s.gluePer1000) || 0) / 1000;
@@ -912,53 +861,45 @@
     }
 
     function showToast(message, type = 'info') {
-      try {
-        const box = document.getElementById('toast-box');
-        if (!box) return;
-        const el = document.createElement('div');
-        const tone = type === 'error'
-          ? 'bg-rose-600 text-white border-rose-700'
-          : 'bg-cream text-inkwarm border-babypinkDeep';
+      const box = document.getElementById('toast-box');
+      const el = document.createElement('div');
+      const tone = type === 'error'
+        ? 'bg-red-500 text-white border-red-600'
+        : 'bg-cream text-inkwarm border-babypinkDeep';
 
-        el.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-2.5 rounded-2xl border shadow-lg text-xs font-semibold transition-all duration-300 ${tone}`;
-        el.innerHTML = `
-          <i data-lucide="${type === 'error' ? 'alert-triangle' : 'check-circle-2'}" class="w-4 h-4 shrink-0 ${type === 'error' ? 'text-white' : 'text-pastelredDark'}"></i>
-          <span>${message}</span>
-        `;
-        box.appendChild(el);
-        refreshIconsSafe();
+      el.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-2.5 rounded-2xl border shadow-lg text-xs font-semibold transition-all duration-300 ${tone}`;
+      el.innerHTML = `
+        <i data-lucide="${type === 'error' ? 'alert-triangle' : 'check-circle-2'}" class="w-4 h-4 shrink-0 ${type === 'error' ? 'text-white' : 'text-pastelredDark'}"></i>
+        <span>${message}</span>
+      `;
+      box.appendChild(el);
+      lucide.createIcons();
 
-        setTimeout(() => {
-          el.style.opacity = '0';
-          el.style.transform = 'translateY(-6px)';
-          setTimeout(() => el.remove(), 250);
-        }, 2800);
-      } catch (e) {}
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-6px)';
+        setTimeout(() => el.remove(), 250);
+      }, 2800);
     }
 
     function openConfirmModal(title, message, onOk) {
       activeConfirmCallback = onOk;
-      setElText('confirm-title', title);
-      setElText('confirm-message', message);
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
       const modal = document.getElementById('confirm-modal');
-      if (!modal) return;
       modal.classList.remove('hidden');
       modal.classList.add('flex');
-      const okBtn = document.getElementById('confirm-ok-btn');
-      if (okBtn) {
-        okBtn.onclick = () => {
-          const cb = activeConfirmCallback;
-          closeConfirmModal();
-          if (typeof cb === 'function') cb();
-        };
-      }
-      refreshIconsSafe();
+      document.getElementById('confirm-ok-btn').onclick = () => {
+        const cb = activeConfirmCallback;
+        closeConfirmModal();
+        if (typeof cb === 'function') cb();
+      };
+      lucide.createIcons();
     }
 
     function closeConfirmModal() {
       activeConfirmCallback = null;
       const modal = document.getElementById('confirm-modal');
-      if (!modal) return;
       modal.classList.add('hidden');
       modal.classList.remove('flex');
     }
@@ -981,14 +922,12 @@
         'dashboard': 'Ringkasan Omzet, Bunga Terjual & Stok',
         'penjualan': 'Input Pesanan, Scan Resi & Rekap ID',
         'produksi': 'Riwayat & Input Produksi Bunga Harian',
-        'stok-iklan': 'Stok Bunga, Pita (Roll / Tangkai), Checkout & Iklan',
+        'stok-iklan': 'Stok Bunga, Pita, Checkout & Iklan',
         'data-utama': 'Data Utama, Parameter, Export CSV & Reset',
       };
-      setElText('header-subtitle', titles[tabId] || 'niss.florist');
+      document.getElementById('header-subtitle').textContent = titles[tabId] || 'niss.florist';
       renderAll();
-      try {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      } catch (e) {}
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function openScannerFromAnyTab() {
@@ -1001,6 +940,7 @@
       const s = state.settings;
       const adminRate = (Number(s.adminPct) || 0) / 100;
 
+      // Agregasi omzet dan HPP per ID Pesanan
       const orderTotals = {};
       state.sales.forEach(row => {
         const oid = String(row.orderId || '').trim();
@@ -1067,80 +1007,78 @@
       const totalAds = state.ads.reduce((acc, a) => acc + (Number(a.amount) || 0), 0);
       const netProfit = totalNetReceipt - totalHpp - totalAds;
 
-      const perRoll = Math.max(1, Math.round(Number(s.ribbonPerRoll) || 25));
-      const maxRolls = Math.max(1, Math.round(Number(s.maxRolls) || 50));
+      // Stok bunga dan pita 13 warna
+      const perRoll = Math.max(1, Number(s.ribbonPerRoll) || 25);
+      const maxRolls = Math.max(1, Number(s.maxRolls) || 50);
       const shipDays = Math.max(1, Number(s.shippingDays) || 4);
       const histDays = Math.max(1, Number(s.historyDays) || 7);
       const maxRibbonStems = maxRolls * perRoll;
 
-      let totalAvailableRibbonStems = 0;
-      let totalShippingRibbonStems = 0;
+      let totalAvailableRibbon = 0;
+      let totalShippingRibbon = 0;
 
       const baseColors = STANDARD_COLORS.map(c => {
-        const initFlower = Math.round(Number(state.initFlowerStock[c.name]) || 0);
-        const producedStems = state.production
+        const initFlower = Number(state.initFlowerStock[c.name]) || 0;
+        const produced = state.production
           .filter(p => p.color === c.name)
-          .reduce((sum, p) => sum + Math.round(Number(p.qty) || 0), 0);
-        const soldStems = state.sales
+          .reduce((sum, p) => sum + (Number(p.qty) || 0), 0);
+        const sold = state.sales
           .filter(sl => sl.color === c.name)
-          .reduce((sum, sl) => sum + Math.round(Number(sl.qty) || 0), 0);
+          .reduce((sum, sl) => sum + (Number(sl.qty) || 0), 0);
 
-        const flowerStock = initFlower + producedStems - soldStems;
+        const flowerStock = initFlower + produced - sold;
 
-        const initRibbonRolls = Math.round(Number(state.initRibbonRolls[c.name]) || 0);
-        const initRibbonStems = Math.round(Number(state.initRibbonStems[c.name]) || 0);
-        const initialRibbonTotalStems = (initRibbonRolls * perRoll) + initRibbonStems;
-
-        const receivedRibbonStems = state.ribbonCheckouts
+        const initRibbon = Number(state.initRibbonStock[c.name]) || 0;
+        const receivedRibbon = state.ribbonCheckouts
           .filter(co => co.color === c.name && co.status === 'Sudah Diterima')
-          .reduce((sum, co) => sum + Math.round(Number(co.rolls) || 0) * perRoll, 0);
-        const shippingRibbonStems = state.ribbonCheckouts
+          .reduce((sum, co) => sum + (Number(co.rolls) || 0) * perRoll, 0);
+        const shippingRibbon = state.ribbonCheckouts
           .filter(co => co.color === c.name && co.status !== 'Sudah Diterima')
-          .reduce((sum, co) => sum + Math.round(Number(co.rolls) || 0) * perRoll, 0);
+          .reduce((sum, co) => sum + (Number(co.rolls) || 0) * perRoll, 0);
 
-        const ribbonStockStems = initialRibbonTotalStems + receivedRibbonStems - producedStems;
+        const ribbonStock = initRibbon + receivedRibbon - produced;
 
-        const dailyStemRate = soldStems / histDays;
-        const projectedNeedStems = Math.ceil(dailyStemRate * shipDays);
+        const dailyRate = sold / histDays;
+        const projectedNeed = Math.ceil(dailyRate * shipDays);
 
-        totalAvailableRibbonStems += Math.max(0, ribbonStockStems);
-        totalShippingRibbonStems += shippingRibbonStems;
+        totalAvailableRibbon += Math.max(0, ribbonStock);
+        totalShippingRibbon += shippingRibbon;
 
         return {
           ...c,
           initFlower,
-          producedStems,
-          soldStems,
+          produced,
+          sold,
           flowerStock,
-          initRibbonRolls,
-          initRibbonStems,
-          ribbonStockStems,
-          shippingRibbonStems,
-          projectedNeedStems,
+          initRibbon,
+          ribbonStock,
+          shippingRibbon,
+          projectedNeed,
         };
       });
 
-      let freeCapacityStems = Math.max(0, maxRibbonStems - (totalAvailableRibbonStems + totalShippingRibbonStems));
+      let freeCapacity = Math.max(0, maxRibbonStems - (totalAvailableRibbon + totalShippingRibbon));
 
       const colorSummary = baseColors.map(c => {
-        const deficitStems = Math.max(0, c.projectedNeedStems - (Math.max(0, c.ribbonStockStems) + c.shippingRibbonStems));
-        const restockStems = Math.min(deficitStems, freeCapacityStems);
-        freeCapacityStems = Math.max(0, freeCapacityStems - restockStems);
+        const needMore = Math.max(0, c.projectedNeed - (Math.max(0, c.ribbonStock) + c.shippingRibbon));
+        const restockStems = Math.min(needMore, freeCapacity);
+        freeCapacity = Math.max(0, freeCapacity - restockStems);
         const restockRolls = Math.ceil(restockStems / perRoll);
 
         let status = 'Aman';
         let badgeClass = 'bg-emerald-100 text-emerald-800 border-emerald-200';
 
-        if (c.flowerStock < 0 || c.ribbonStockStems < 0 || (c.projectedNeedStems > 0 && c.flowerStock <= 0)) {
+        if (c.flowerStock < 0 || c.ribbonStock < 0 || (c.projectedNeed > 0 && c.flowerStock <= 0)) {
           status = 'KRITIS';
-          badgeClass = 'bg-rose-100 text-rose-800 border-rose-200';
-        } else if (restockRolls > 0 || (c.projectedNeedStems > 0 && c.flowerStock < c.projectedNeedStems)) {
+          badgeClass = 'bg-red-100 text-red-700 border-red-200';
+        } else if (restockStems > 0 || (c.projectedNeed > 0 && c.flowerStock < c.projectedNeed)) {
           status = 'Waspada';
           badgeClass = 'bg-amber-100 text-amber-800 border-amber-200';
         }
 
         return {
           ...c,
+          restockStems,
           restockRolls,
           status,
           badgeClass,
@@ -1161,96 +1099,77 @@
         totalAds,
         netProfit,
         totalFlowerStock,
-        totalAvailableRibbonStems,
-        totalShippingRibbonStems,
+        totalAvailableRibbon,
+        totalShippingRibbon,
         colorSummary,
       };
     }
 
-    // ==================== RENDER KOMPONEN (TERISOLASI PER BAGIAN) ====================
+    // ==================== RENDER KOMPONEN ====================
     function renderAll() {
-      let metrics = null;
-      try {
-        metrics = calculateMetrics();
-      } catch (err) {
-        console.error('Gagal menghitung metrik:', err);
-        state = createEmptyState();
-        metrics = calculateMetrics();
-      }
-
-      try { renderDashboard(metrics); } catch (err) { console.error('Render dashboard gagal:', err); }
-      try { renderSalesSection(metrics); } catch (err) { console.error('Render penjualan gagal:', err); }
-      try { renderProductionSection(); } catch (err) { console.error('Render produksi gagal:', err); }
-      try { renderStockAndAdsSection(metrics); } catch (err) { console.error('Render stok & iklan gagal:', err); }
-      try { renderSettingsSection(); } catch (err) { console.error('Render data utama gagal:', err); }
-      refreshIconsSafe();
+      const metrics = calculateMetrics();
+      renderDashboard(metrics);
+      renderSalesSection(metrics);
+      renderProductionSection();
+      renderStockAndAdsSection(metrics);
+      renderSettingsSection();
+      lucide.createIcons();
     }
 
     function renderDashboard(metrics) {
-      const perRoll = Math.max(1, Math.round(Number(state.settings.ribbonPerRoll) || 25));
-      setElText('dash-capacity-badge', `Maks. ${state.settings.maxRolls} Roll · ${perRoll} Tangkai/Roll`);
-      setElText('lbl-dash-per-roll', perRoll);
+      document.getElementById('dash-capacity-badge').textContent =
+        `Maks. ${state.settings.maxRolls} Roll · ${state.settings.ribbonPerRoll} Tangkai/Roll`;
 
       const kpis = [
         { num: '1', title: 'Total Omzet Penjualan', val: formatIDR(metrics.totalOmzet), icon: 'wallet', tone: 'bg-babypink text-pastelredDark' },
         { num: '2', title: 'Total HPP', val: formatIDR(metrics.totalHpp), icon: 'receipt', tone: 'bg-creamSoft text-inkwarm' },
         { num: '3', title: `Total Biaya Admin Marketplace (${state.settings.adminPct}%)`, val: formatIDR(metrics.totalAdmin), icon: 'percent', tone: 'bg-babypink/70 text-pastelredDark' },
-        { num: '4', title: 'Total Bunga Terjual', val: `${formatNumber(metrics.totalSoldStems)} tangkai`, icon: 'flower-2', tone: 'bg-babypink text-pastelredDark', highlight: true },
+        { num: '4', title: 'Total Bunga Terjual', val: `${formatNumber(metrics.totalSoldStems)} tangkai`, icon: 'flower-2', tone: 'bg-pastelred/20 text-pastelredDark', highlight: true },
         { num: '5', title: 'Total Biaya Iklan', val: formatIDR(metrics.totalAds), icon: 'megaphone', tone: 'bg-creamSoft text-inkwarm' },
-        { num: '6', title: 'Perkiraan Keuntungan Bersih', val: formatIDR(metrics.netProfit), icon: 'trending-up', tone: metrics.netProfit >= 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800', highlight: true },
+        { num: '6', title: 'Perkiraan Keuntungan Bersih', val: formatIDR(metrics.netProfit), icon: 'trending-up', tone: metrics.netProfit >= 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-pastelred/20 text-pastelredDark', highlight: true },
         { num: '7', title: 'Total Stok Bunga Siap Dijual', val: `${formatNumber(metrics.totalFlowerStock)} tangkai`, icon: 'sparkles', tone: 'bg-babypink text-pastelredDark' },
-        { num: '8', title: 'Total Stok Pita Tersedia', val: formatRollAndStems(metrics.totalAvailableRibbonStems, perRoll), icon: 'layers', tone: 'bg-creamSoft text-inkwarm' },
-        { num: '9', title: 'Total Stok Pita dalam Pengiriman', val: formatRollAndStems(metrics.totalShippingRibbonStems, perRoll), icon: 'truck', tone: 'bg-babypink/70 text-inkwarm' },
+        { num: '8', title: 'Total Stok Pita Tersedia', val: `${formatNumber(metrics.totalAvailableRibbon)} tangkai`, icon: 'layers', tone: 'bg-creamSoft text-inkwarm' },
+        { num: '9', title: 'Total Stok Pita dalam Pengiriman', val: `${formatNumber(metrics.totalShippingRibbon)} tangkai`, icon: 'truck', tone: 'bg-babypink/70 text-inkwarm' },
       ];
 
-      setElHTML('kpi-cards-grid', kpis.map(k => `
+      document.getElementById('kpi-cards-grid').innerHTML = kpis.map(k => `
         <div class="${k.highlight ? 'pink-card' : 'soft-card'} rounded-3xl p-4 flex items-start justify-between gap-3">
           <div class="min-w-0">
             <p class="text-xs font-semibold text-inkmuted">${k.num}. ${k.title}</p>
-            <p class="font-display font-extrabold text-base sm:text-lg text-inkwarm mt-1.5 leading-snug">${k.val}</p>
+            <p class="font-display font-extrabold text-lg sm:text-xl text-inkwarm mt-1.5 truncate">${k.val}</p>
           </div>
           <div class="w-10 h-10 rounded-2xl ${k.tone} flex items-center justify-center shrink-0">
             <i data-lucide="${k.icon}" class="w-5 h-5"></i>
           </div>
         </div>
-      `).join(''));
+      `).join('');
 
-      setElHTML('dashboard-color-tbody', metrics.colorSummary.map(c => `
+      document.getElementById('dashboard-color-tbody').innerHTML = metrics.colorSummary.map(c => `
         <tr class="hover:bg-babypink/25 transition">
           <td class="py-2.5 px-3 font-semibold text-inkwarm flex items-center gap-2">
             <span class="w-3.5 h-3.5 rounded-full border border-inkwarm/20 shrink-0" style="background:${c.swatch}"></span>
             <span>${c.name}</span>
           </td>
-          <td class="py-2.5 px-3 text-right font-bold ${c.flowerStock < 0 ? 'text-rose-700' : 'text-inkwarm'}">${formatNumber(c.flowerStock)} tangkai</td>
-          <td class="py-2.5 px-3 text-right font-bold ${c.ribbonStockStems < 0 ? 'text-rose-700' : 'text-inkwarm'}">${formatRollAndStems(c.ribbonStockStems, perRoll)}</td>
-          <td class="py-2.5 px-3 text-right text-inkmuted">${formatRollAndStems(c.shippingRibbonStems, perRoll)}</td>
-          <td class="py-2.5 px-3 text-right font-semibold text-inkwarm">${c.restockRolls > 0 ? `${c.restockRolls} roll` : '0 roll'}</td>
+          <td class="py-2.5 px-3 text-right font-bold ${c.flowerStock < 0 ? 'text-pastelredDark' : 'text-inkwarm'}">${formatNumber(c.flowerStock)}</td>
+          <td class="py-2.5 px-3 text-right font-semibold text-inkwarm">${formatRibbonStock(c.ribbonStock)}</td>
+          <td class="py-2.5 px-3 text-right text-inkmuted">${formatRibbonStock(c.shippingRibbon)}</td>
+          <td class="py-2.5 px-3 text-right font-semibold text-inkwarm">${c.restockRolls > 0 ? `${c.restockRolls} roll (${c.restockStems})` : '0'}</td>
           <td class="py-2.5 px-3">
             <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${c.badgeClass}">${c.status}</span>
           </td>
         </tr>
-      `).join(''));
+      `).join('');
 
-      renderStockComparisonChart(metrics.colorSummary, perRoll);
+      renderStockComparisonChart(metrics.colorSummary);
     }
 
-    function renderStockComparisonChart(colorSummary, perRoll) {
+    function renderStockComparisonChart(colorSummary) {
       const canvas = document.getElementById('stock-comparison-chart');
-      const fallbackNote = document.getElementById('chart-fallback-note');
-      if (!canvas) return;
-
-      if (typeof window.Chart !== 'function') {
-        canvas.classList.add('hidden');
-        if (fallbackNote) fallbackNote.classList.remove('hidden');
-        return;
-      }
-
-      canvas.classList.remove('hidden');
-      if (fallbackNote) fallbackNote.classList.add('hidden');
+      if (!canvas || typeof Chart === 'undefined') return;
 
       const labels = colorSummary.map(c => c.name);
       const flowerData = colorSummary.map(c => c.flowerStock);
-      const ribbonData = colorSummary.map(c => c.ribbonStockStems);
+      const ribbonData = colorSummary.map(c => c.ribbonStock);
 
       if (stockChartInstance) {
         stockChartInstance.data.labels = labels;
@@ -1260,7 +1179,7 @@
         return;
       }
 
-      stockChartInstance = new window.Chart(canvas.getContext('2d'), {
+      stockChartInstance = new Chart(canvas.getContext('2d'), {
         type: 'bar',
         data: {
           labels,
@@ -1268,14 +1187,14 @@
             {
               label: 'Stok Bunga Siap Dijual',
               data: flowerData,
-              backgroundColor: '#4A90E2',
+              backgroundColor: '#5B9BE6',
               borderRadius: 8,
             },
             {
               label: 'Stok Pita Tersedia',
               data: ribbonData,
-              backgroundColor: '#B8D8F8',
-              borderColor: '#357ABD',
+              backgroundColor: '#BBD8F5',
+              borderColor: '#2867B2',
               borderWidth: 1,
               borderRadius: 8,
             },
@@ -1287,31 +1206,20 @@
           plugins: {
             legend: {
               labels: {
-                color: '#1E3A5F',
+                color: '#20364F',
                 font: { family: 'Inter', size: 11, weight: '600' },
-              },
-            },
-            tooltip: {
-              callbacks: {
-                label(ctx) {
-                  const val = ctx.parsed.y || 0;
-                  if (ctx.datasetIndex === 1) {
-                    return `Stok Pita Tersedia: ${formatRollAndStems(val, perRoll)}`;
-                  }
-                  return `Stok Bunga: ${formatNumber(val)} tangkai`;
-                },
               },
             },
           },
           scales: {
             x: {
-              ticks: { color: '#526D8A', font: { size: 10 } },
+              ticks: { color: '#58718D', font: { size: 10 } },
               grid: { display: false },
             },
             y: {
               beginAtZero: true,
-              ticks: { color: '#526D8A', font: { size: 11 } },
-              grid: { color: '#DCEEFF' },
+              ticks: { color: '#58718D', font: { size: 11 } },
+              grid: { color: '#D8E8F8' },
             },
           },
         },
@@ -1327,34 +1235,33 @@
 
     function addOrderItemRow(color = 'Baby Pink', variant = 'Glitter', qty = '') {
       const list = document.getElementById('order-items-list');
-      if (!list) return;
       const rowId = 'order-row-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
       const row = document.createElement('div');
       row.id = rowId;
-      row.className = 'order-item-row grid grid-cols-12 gap-2 items-center bg-cream p-2.5 rounded-2xl border border-[#D7E8FA]';
+      row.className = 'order-item-row grid grid-cols-12 gap-2 items-center bg-cream p-2.5 rounded-2xl border border-[#DCEAF8]';
       row.innerHTML = `
         <div class="col-span-5">
-          <select aria-label="Warna bunga" onchange="updateOrderFormPreview()" class="row-color w-full px-2.5 py-2 rounded-xl bg-creamSoft border border-[#B8D8F8] text-xs font-semibold text-inkwarm">
+          <select aria-label="Warna bunga" onchange="updateOrderFormPreview()" class="row-color w-full px-2.5 py-2 rounded-xl bg-creamSoft border border-[#C9DDF2] text-xs font-semibold text-inkwarm">
             ${buildColorSelectHTML(color)}
           </select>
         </div>
         <div class="col-span-4">
-          <select aria-label="Varian bunga" onchange="updateOrderFormPreview()" class="row-variant w-full px-2.5 py-2 rounded-xl bg-creamSoft border border-[#B8D8F8] text-xs font-semibold text-inkwarm">
+          <select aria-label="Varian bunga" onchange="updateOrderFormPreview()" class="row-variant w-full px-2.5 py-2 rounded-xl bg-creamSoft border border-[#C9DDF2] text-xs font-semibold text-inkwarm">
             <option value="Glitter" ${variant === 'Glitter' ? 'selected' : ''}>Glitter</option>
             <option value="Tanpa Glitter" ${variant === 'Tanpa Glitter' ? 'selected' : ''}>Tanpa Glitter</option>
           </select>
         </div>
         <div class="col-span-2">
-          <input type="number" min="1" required value="${qty}" oninput="updateOrderFormPreview()" placeholder="Qty" aria-label="Jumlah tangkai" class="row-qty w-full px-2 py-2 rounded-xl bg-creamSoft border border-[#B8D8F8] text-xs font-bold text-center text-inkwarm" />
+          <input type="number" min="1" required value="${qty}" oninput="updateOrderFormPreview()" placeholder="Qty" aria-label="Jumlah tangkai" class="row-qty w-full px-2 py-2 rounded-xl bg-creamSoft border border-[#C9DDF2] text-xs font-bold text-center text-inkwarm" />
         </div>
         <div class="col-span-1 flex justify-end">
-          <button type="button" onclick="removeOrderItemRow('${rowId}')" aria-label="Hapus item" class="p-1.5 rounded-xl text-rose-700 hover:bg-babypink transition cursor-pointer">
+          <button type="button" onclick="removeOrderItemRow('${rowId}')" aria-label="Hapus item" class="p-1.5 rounded-xl text-pastelredDark hover:bg-babypink transition cursor-pointer">
             <i data-lucide="trash-2" class="w-4 h-4"></i>
           </button>
         </div>
       `;
       list.appendChild(row);
-      refreshIconsSafe();
+      lucide.createIcons();
       updateOrderFormPreview();
     }
 
@@ -1371,21 +1278,21 @@
       let totalQty = 0;
       let totalOmzet = 0;
       document.querySelectorAll('.order-item-row').forEach(r => {
-        const variant = r.querySelector('.row-variant')?.value || 'Glitter';
-        const qty = Number(r.querySelector('.row-qty')?.value) || 0;
+        const variant = r.querySelector('.row-variant').value;
+        const qty = Number(r.querySelector('.row-qty').value) || 0;
         const unitPrice = variant === 'Tanpa Glitter' ? Number(state.settings.pricePlain) : Number(state.settings.priceGlitter);
         totalQty += qty;
         totalOmzet += qty * unitPrice;
       });
-      setElText('form-preview-qty', `${formatNumber(totalQty)} tangkai`);
-      setElText('form-preview-omzet', formatIDR(totalOmzet));
+      document.getElementById('form-preview-qty').textContent = `${formatNumber(totalQty)} tangkai`;
+      document.getElementById('form-preview-omzet').textContent = formatIDR(totalOmzet);
     }
 
     function handleOrderSubmit(e) {
       e.preventDefault();
-      const orderDate = document.getElementById('order-date')?.value || todayISO();
-      const orderId = (document.getElementById('order-id')?.value || '').trim();
-      const shipDate = document.getElementById('order-ship-date')?.value || todayISO();
+      const orderDate = document.getElementById('order-date').value;
+      const orderId = document.getElementById('order-id').value.trim();
+      const shipDate = document.getElementById('order-ship-date').value;
 
       if (!orderId) {
         showToast('ID Pesanan wajib diisi atau di-scan.', 'error');
@@ -1394,9 +1301,9 @@
 
       const items = [];
       document.querySelectorAll('.order-item-row').forEach(r => {
-        const color = r.querySelector('.row-color')?.value || 'Baby Pink';
-        const variant = r.querySelector('.row-variant')?.value || 'Glitter';
-        const qty = Number(r.querySelector('.row-qty')?.value) || 0;
+        const color = r.querySelector('.row-color').value;
+        const variant = r.querySelector('.row-variant').value;
+        const qty = Number(r.querySelector('.row-qty').value) || 0;
         if (qty > 0) {
           items.push({
             id: 'sale-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
@@ -1415,12 +1322,24 @@
         return;
       }
 
+      // Cegah stok bunga siap jual menjadi minus. Periksa total per warna.
+      const metricsNow = calculateMetrics();
+      const qtyByColor = {};
+      items.forEach(item => { qtyByColor[item.color] = (qtyByColor[item.color] || 0) + item.qty; });
+      for (const [colorName, requestedQty] of Object.entries(qtyByColor)) {
+        const current = metricsNow.colorSummary.find(c => c.name === colorName);
+        const available = current ? current.flowerStock : 0;
+        if (requestedQty > available) {
+          showToast(`Stok bunga ${colorName} tidak cukup. Tersedia ${formatNumber(available)} tangkai, dibutuhkan ${formatNumber(requestedQty)} tangkai.`, 'error');
+          return;
+        }
+      }
+
       state.sales.push(...items);
       saveState();
 
-      const orderIdInput = document.getElementById('order-id');
-      if (orderIdInput) orderIdInput.value = '';
-      setElHTML('order-items-list', '');
+      document.getElementById('order-id').value = '';
+      document.getElementById('order-items-list').innerHTML = '';
       addOrderItemRow('Baby Pink', 'Glitter', '');
       renderAll();
       showToast(`Pesanan ${orderId} disimpan (${items.length} item).`);
@@ -1436,27 +1355,28 @@
     }
 
     function renderSalesSection(metrics = calculateMetrics()) {
-      setElText('lbl-price-glitter', formatIDR(state.settings.priceGlitter));
-      setElText('lbl-hpp-glitter', formatDecimalIDR(computeUnitHPP('Glitter')));
-      setElText('lbl-price-plain', formatIDR(state.settings.pricePlain));
-      setElText('lbl-hpp-plain', formatDecimalIDR(computeUnitHPP('Tanpa Glitter')));
-      setElText('lbl-admin-pct', state.settings.adminPct);
-      setElText('lbl-fixed-fee', formatIDR(state.settings.fixedFee));
-      setElText('lbl-packing-fee', formatIDR(state.settings.packingFee));
+      document.getElementById('lbl-price-glitter').textContent = formatIDR(state.settings.priceGlitter);
+      document.getElementById('lbl-hpp-glitter').textContent = formatDecimalIDR(computeUnitHPP('Glitter'));
+      document.getElementById('lbl-price-plain').textContent = formatIDR(state.settings.pricePlain);
+      document.getElementById('lbl-hpp-plain').textContent = formatDecimalIDR(computeUnitHPP('Tanpa Glitter'));
+      document.getElementById('lbl-admin-pct').textContent = state.settings.adminPct;
+      document.getElementById('lbl-fixed-fee').textContent = formatIDR(state.settings.fixedFee);
+      document.getElementById('lbl-packing-fee').textContent = formatIDR(state.settings.packingFee);
 
       const q = (document.getElementById('sales-filter')?.value || '').trim().toLowerCase();
       const rows = metrics.salesRows.filter(r =>
-        String(r.orderId || '').toLowerCase().includes(q) ||
-        String(r.color || '').toLowerCase().includes(q) ||
-        String(r.variant || '').toLowerCase().includes(q)
+        r.orderId.toLowerCase().includes(q) ||
+        r.color.toLowerCase().includes(q) ||
+        r.variant.toLowerCase().includes(q)
       );
 
+      const tbody = document.getElementById('sales-history-tbody');
       if (rows.length === 0) {
-        setElHTML('sales-history-tbody', `<tr><td colspan="12" class="py-8 text-center text-inkmuted">Belum ada transaksi penjualan.</td></tr>`);
+        tbody.innerHTML = `<tr><td colspan="12" class="py-8 text-center text-inkmuted">Belum ada transaksi penjualan.</td></tr>`;
         return;
       }
 
-      setElHTML('sales-history-tbody', rows.map(r => {
+      tbody.innerHTML = rows.map(r => {
         const potAndPack = r.rowFixed + r.rowPacking;
         return `
           <tr class="${r.isFirstRow ? 'bg-cream hover:bg-babypink/25' : 'bg-creamSoft/60 text-inkmuted hover:bg-babypink/15'} transition">
@@ -1468,7 +1388,7 @@
             <td class="py-2.5 px-2.5">${r.shipDate}</td>
             <td class="py-2.5 px-2.5 font-medium">${r.color}</td>
             <td class="py-2.5 px-2.5">
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${r.variant === 'Glitter' ? 'bg-babypink text-pastelredDark' : 'bg-creamSoft text-inkwarm border border-[#C7DCF2]'}">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${r.variant === 'Glitter' ? 'bg-babypink text-pastelredDark' : 'bg-creamSoft text-inkwarm border border-[#E5CBD3]'}">
                 ${r.variant}
               </span>
             </td>
@@ -1479,81 +1399,79 @@
             <td class="py-2.5 px-2.5 text-right">${r.isFirstRow ? formatIDR(potAndPack) : 'Rp0'}</td>
             <td class="py-2.5 px-2.5 text-right ${r.isFirstRow ? 'font-extrabold text-emerald-700' : ''}">${r.isFirstRow ? formatIDR(r.rowNet) : 'Rp0'}</td>
             <td class="py-2.5 px-2.5 text-center">
-              <button type="button" onclick="deleteSaleItem('${r.id}')" aria-label="Hapus transaksi" class="p-1.5 rounded-xl text-rose-700 hover:bg-babypink transition cursor-pointer">
+              <button type="button" onclick="deleteSaleItem('${r.id}')" aria-label="Hapus transaksi" class="p-1.5 rounded-xl text-pastelredDark hover:bg-babypink transition cursor-pointer">
                 <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
               </button>
             </td>
           </tr>
         `;
-      }).join(''));
+      }).join('');
     }
 
     // ==================== SCANNER BARCODE / QR KAMERA ====================
     async function openScannerModal() {
       const modal = document.getElementById('scanner-modal');
+      const statusEl = document.getElementById('scanner-status-text');
       const videoEl = document.getElementById('scanner-video');
-      const manualEl = document.getElementById('manual-scan-code');
-      if (manualEl) manualEl.value = '';
+      document.getElementById('manual-scan-code').value = '';
 
-      if (modal) {
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-      }
-      refreshIconsSafe();
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
 
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        setElText('scanner-status-text', 'Kamera tidak tersedia di perangkat/browser ini.');
+        statusEl.textContent = 'Kamera tidak tersedia di perangkat/browser ini.';
         return;
       }
 
       try {
-        setElText('scanner-status-text', 'Mengaktifkan kamera...');
+        statusEl.textContent = 'Mengaktifkan kamera...';
         scannerStream = await navigator.mediaDevices.getUserMedia({
           video: { facingMode: { ideal: 'environment' } },
           audio: false,
         });
-        if (videoEl) {
-          videoEl.srcObject = scannerStream;
-          await videoEl.play();
-        }
+        videoEl.srcObject = scannerStream;
+        await videoEl.play();
 
         if ('BarcodeDetector' in window) {
           try {
             const detector = new window.BarcodeDetector({
               formats: ['code_128', 'code_39', 'ean_13', 'ean_8', 'upc_a', 'upc_e', 'qr_code', 'codabar', 'itf'],
             });
-            setElText('scanner-status-text', 'Arahkan barcode atau QR resi ke bingkai');
-            if (videoEl) scanWithBarcodeDetector(detector, videoEl);
+            statusEl.textContent = 'Arahkan barcode atau QR resi ke bingkai';
+            scanWithBarcodeDetector(detector, videoEl);
             return;
-          } catch (e) {}
+          } catch (e) {
+            // Lanjut ke fallback ZXing
+          }
         }
 
         if (window.ZXing && typeof window.ZXing.BrowserMultiFormatReader === 'function') {
           try {
             zxingCodeReader = new window.ZXing.BrowserMultiFormatReader();
-            setElText('scanner-status-text', 'Scanner ZXing aktif. Arahkan ke barcode resi...');
-            if (videoEl) {
-              zxingCodeReader.decodeFromVideoElement(videoEl, (result) => {
-                if (result && result.getText) {
-                  applyScannedCode(result.getText());
-                }
-              });
-            }
+            statusEl.textContent = 'Scanner ZXing aktif. Arahkan ke barcode resi...';
+            zxingCodeReader.decodeFromVideoElement(videoEl, (result) => {
+              if (result && result.getText) {
+                applyScannedCode(result.getText());
+              }
+            });
             return;
-          } catch (zxErr) {}
+          } catch (zxErr) {
+            // Fallback ke input manual
+          }
         }
 
-        setElText('scanner-status-text', 'Kamera aktif. Ketik/tempel ID pada kolom di bawah.');
+        statusEl.textContent = 'Kamera aktif. Ketik/tempel ID pada kolom di bawah.';
       } catch (err) {
-        setElText('scanner-status-text', 'Izin kamera belum diberikan. Gunakan input manual di bawah.');
+        statusEl.textContent = 'Izin kamera belum diberikan. Gunakan input manual di bawah.';
       }
     }
 
     async function scanWithBarcodeDetector(detector, videoEl) {
       const canvas = document.getElementById('scanner-canvas');
-      if (!scannerStream || !videoEl || videoEl.paused || videoEl.ended) return;
+      if (!scannerStream || videoEl.paused || videoEl.ended) return;
       try {
-        if (canvas && videoEl.readyState >= 2) {
+        if (videoEl.readyState >= 2) {
           canvas.width = videoEl.videoWidth || 640;
           canvas.height = videoEl.videoHeight || 480;
           canvas.getContext('2d').drawImage(videoEl, 0, 0, canvas.width, canvas.height);
@@ -1563,7 +1481,9 @@
             return;
           }
         }
-      } catch (e) {}
+      } catch (e) {
+        // Lanjutkan loop
+      }
       scannerAnimationId = requestAnimationFrame(() => scanWithBarcodeDetector(detector, videoEl));
     }
 
@@ -1573,8 +1493,7 @@
         showToast('Masukkan atau scan kode ID Pesanan terlebih dahulu.', 'error');
         return;
       }
-      const orderIdEl = document.getElementById('order-id');
-      if (orderIdEl) orderIdEl.value = cleaned;
+      document.getElementById('order-id').value = cleaned;
       closeScannerModal();
       showToast(`ID Pesanan terisi: ${cleaned}`);
     }
@@ -1591,19 +1510,15 @@
         zxingCodeReader = null;
       }
       if (scannerStream) {
-        try {
-          scannerStream.getTracks().forEach(t => t.stop());
-        } catch (e) {}
+        scannerStream.getTracks().forEach(t => t.stop());
         scannerStream = null;
       }
       const videoEl = document.getElementById('scanner-video');
       if (videoEl) videoEl.srcObject = null;
 
       const modal = document.getElementById('scanner-modal');
-      if (modal) {
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-      }
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
     }
 
     // ==================== PRODUKSI ====================
@@ -1615,28 +1530,29 @@
     }
 
     function refreshProductionTarget() {
-      const dateStr = document.getElementById('prod-date')?.value || todayISO();
-      const color = document.getElementById('prod-color')?.value || 'Baby Pink';
+      const dateStr = document.getElementById('prod-date').value;
+      const color = document.getElementById('prod-color').value;
       const target = computePrevDayTarget(dateStr, color);
-      setElText('prod-target-display', `${formatNumber(target)} tangkai`);
-    }
-
-    function updateProductionRibbonPreview() {
-      const qty = Math.round(Number(document.getElementById('prod-qty')?.value) || 0);
-      const perRoll = Math.max(1, Math.round(Number(state.settings.ribbonPerRoll) || 25));
-      setElText('prod-ribbon-preview', `Pemakaian pita: ${formatRollAndStems(qty, perRoll)}`);
+      document.getElementById('prod-target-display').textContent = `${formatNumber(target)} tangkai`;
     }
 
     function handleProductionSubmit(e) {
       e.preventDefault();
-      const date = document.getElementById('prod-date')?.value || todayISO();
-      const color = document.getElementById('prod-color')?.value || 'Baby Pink';
-      const qty = Math.round(Number(document.getElementById('prod-qty')?.value) || 0);
+      const date = document.getElementById('prod-date').value;
+      const color = document.getElementById('prod-color').value;
+      const qty = Number(document.getElementById('prod-qty').value) || 0;
       const target = computePrevDayTarget(date, color);
-      const perRoll = Math.max(1, Math.round(Number(state.settings.ribbonPerRoll) || 25));
 
       if (qty <= 0) {
         showToast('Jumlah produksi harus lebih dari 0.', 'error');
+        return;
+      }
+
+      const ribbonMetrics = calculateMetrics();
+      const ribbonColor = ribbonMetrics.colorSummary.find(c => c.name === color);
+      const ribbonAvailable = ribbonColor ? ribbonColor.ribbonStock : 0;
+      if (qty > ribbonAvailable) {
+        showToast(`Stok pita ${color} tidak cukup. Tersedia ${formatRibbonStock(ribbonAvailable)}, sedangkan produksi membutuhkan ${formatNumber(qty)} tangkai.`, 'error');
         return;
       }
 
@@ -1648,64 +1564,54 @@
         qty,
       });
       saveState();
-      const qtyEl = document.getElementById('prod-qty');
-      if (qtyEl) qtyEl.value = '';
-      updateProductionRibbonPreview();
+      document.getElementById('prod-qty').value = '';
       renderAll();
-      showToast(`Produksi ${color} +${formatNumber(qty)} tangkai (Stok pita -${formatRollAndStems(qty, perRoll)}).`);
+      showToast(`Produksi ${color} (${qty} tangkai) tersimpan.`);
     }
 
     function deleteProductionItem(id) {
       state.production = state.production.filter(p => p.id !== id);
       saveState();
       renderAll();
-      showToast('Catatan produksi dihapus & stok disesuaikan.');
+      showToast('Catatan produksi dihapus.');
     }
 
     function renderProductionSection() {
-      const perRoll = Math.max(1, Math.round(Number(state.settings.ribbonPerRoll) || 25));
-      setElText('lbl-prod-per-roll', perRoll);
       refreshProductionTarget();
-      updateProductionRibbonPreview();
-
+      const tbody = document.getElementById('production-tbody');
       if (state.production.length === 0) {
-        setElHTML('production-tbody', `<tr><td colspan="7" class="py-7 text-center text-inkmuted">Belum ada riwayat produksi harian.</td></tr>`);
+        tbody.innerHTML = `<tr><td colspan="6" class="py-7 text-center text-inkmuted">Belum ada riwayat produksi harian.</td></tr>`;
         return;
       }
 
-      setElHTML('production-tbody', state.production.map(p => {
-        const qty = Math.round(Number(p.qty) || 0);
-        const target = Math.round(Number(p.target) || 0);
-        const diff = qty - target;
+      tbody.innerHTML = state.production.map(p => {
+        const diff = (Number(p.qty) || 0) - (Number(p.target) || 0);
         return `
           <tr class="hover:bg-babypink/20 transition">
             <td class="py-2.5 px-3">${p.date}</td>
             <td class="py-2.5 px-3 font-bold text-inkwarm">${p.color}</td>
-            <td class="py-2.5 px-3 text-right">${formatNumber(target)} tangkai</td>
-            <td class="py-2.5 px-3 text-right font-bold text-emerald-700">+${formatNumber(qty)} tangkai</td>
-            <td class="py-2.5 px-3 text-right font-bold text-pastelredDark">-${formatRollAndStems(qty, perRoll)}</td>
-            <td class="py-2.5 px-3 text-right font-bold ${diff >= 0 ? 'text-emerald-700' : 'text-rose-700'}">
+            <td class="py-2.5 px-3 text-right">${formatNumber(p.target)}</td>
+            <td class="py-2.5 px-3 text-right font-bold text-inkwarm">${formatNumber(p.qty)}</td>
+            <td class="py-2.5 px-3 text-right font-bold ${diff >= 0 ? 'text-emerald-700' : 'text-pastelredDark'}">
               ${diff >= 0 ? '+' + formatNumber(diff) : formatNumber(diff)}
             </td>
             <td class="py-2.5 px-3 text-center">
-              <button type="button" onclick="deleteProductionItem('${p.id}')" aria-label="Hapus produksi" class="p-1.5 rounded-xl text-rose-700 hover:bg-babypink transition cursor-pointer">
+              <button type="button" onclick="deleteProductionItem('${p.id}')" aria-label="Hapus produksi" class="p-1.5 rounded-xl text-pastelredDark hover:bg-babypink transition cursor-pointer">
                 <i data-lucide="trash-2" class="w-4 h-4"></i>
               </button>
             </td>
           </tr>
         `;
-      }).join(''));
+      }).join('');
     }
 
     // ==================== STOK, CHECKOUT PITA & IKLAN ====================
     function updateInitialStock(kind, colorName, val) {
-      const num = Math.round(Number(val) || 0);
+      const num = Math.max(0, Math.floor(Number(val) || 0));
       if (kind === 'flower') {
         state.initFlowerStock[colorName] = num;
-      } else if (kind === 'ribbon-rolls') {
-        state.initRibbonRolls[colorName] = num;
-      } else if (kind === 'ribbon-stems') {
-        state.initRibbonStems[colorName] = num;
+      } else {
+        state.initRibbonStock[colorName] = num;
       }
       saveState();
       renderAll();
@@ -1713,42 +1619,34 @@
     }
 
     function renderStockAndAdsSection(metrics) {
-      const perRoll = Math.max(1, Math.round(Number(state.settings.ribbonPerRoll) || 25));
-      setElText('lbl-stock-per-roll', perRoll);
-
-      setElHTML('stock-combined-tbody', metrics.colorSummary.map(c => `
+      document.getElementById('stock-combined-tbody').innerHTML = metrics.colorSummary.map(c => `
         <tr class="hover:bg-babypink/20 transition">
           <td class="py-2.5 px-2.5 font-bold text-inkwarm flex items-center gap-2">
             <span class="w-3 h-3 rounded-full border border-inkwarm/20 shrink-0" style="background:${c.swatch}"></span>
             <span>${c.name}</span>
           </td>
           <td class="py-2.5 px-2.5 text-right">
-            <input type="number" step="1" value="${c.initFlower}" data-kind="flower" data-color="${c.name}" onchange="updateInitialStock(this.dataset.kind, this.dataset.color, this.value)" aria-label="Stok awal bunga ${c.name}" class="w-20 px-2 py-1 rounded-xl bg-creamSoft border border-[#B8D8F8] text-right font-semibold text-inkwarm" />
+            <input type="number" value="${c.initFlower}" onchange="updateInitialStock('flower', '${c.name}', this.value)" aria-label="Stok awal bunga ${c.name}" class="w-20 px-2 py-1 rounded-xl bg-creamSoft border border-[#C9DDF2] text-right font-semibold text-inkwarm" />
           </td>
-          <td class="py-2.5 px-2.5 text-right font-extrabold ${c.flowerStock < 0 ? 'text-rose-700' : 'text-inkwarm'}">${formatNumber(c.flowerStock)} tangkai</td>
-          <td class="py-2.5 px-2.5">
-            <div class="flex items-center justify-center gap-1">
-              <input type="number" step="1" value="${c.initRibbonRolls}" data-kind="ribbon-rolls" data-color="${c.name}" onchange="updateInitialStock(this.dataset.kind, this.dataset.color, this.value)" aria-label="Awal roll pita ${c.name}" class="w-14 px-1.5 py-1 rounded-xl bg-creamSoft border border-[#B8D8F8] text-right font-semibold text-inkwarm" />
-              <span class="text-[11px] text-inkmuted">roll</span>
-              <input type="number" step="1" value="${c.initRibbonStems}" data-kind="ribbon-stems" data-color="${c.name}" onchange="updateInitialStock(this.dataset.kind, this.dataset.color, this.value)" aria-label="Awal tangkai pita ${c.name}" class="w-14 px-1.5 py-1 rounded-xl bg-creamSoft border border-[#B8D8F8] text-right font-semibold text-inkwarm" />
-              <span class="text-[11px] text-inkmuted">tgk</span>
-            </div>
+          <td class="py-2.5 px-2.5 text-right font-extrabold ${c.flowerStock < 0 ? 'text-pastelredDark' : 'text-inkwarm'}">${formatNumber(c.flowerStock)}</td>
+          <td class="py-2.5 px-2.5 text-right">
+            <input type="number" min="0" step="1" value="${Math.floor(c.initRibbon)}" onchange="updateInitialStock('ribbon', '${c.name}', this.value)" aria-label="Stok awal pita ${c.name}" class="w-20 px-2 py-1 rounded-xl bg-creamSoft border border-[#C9DDF2] text-right font-semibold text-inkwarm" />
           </td>
-          <td class="py-2.5 px-2.5 text-right font-extrabold ${c.ribbonStockStems < 0 ? 'text-rose-700' : 'text-inkwarm'}">${formatRollAndStems(c.ribbonStockStems, perRoll)}</td>
-          <td class="py-2.5 px-2.5 text-right text-inkmuted">${formatRollAndStems(c.shippingRibbonStems, perRoll)}</td>
+          <td class="py-2.5 px-2.5 text-right font-bold text-inkwarm">${formatRibbonStock(c.ribbonStock)}</td>
+          <td class="py-2.5 px-2.5 text-right text-inkmuted">${formatRibbonStock(c.shippingRibbon)}</td>
           <td class="py-2.5 px-2.5 text-right font-semibold text-inkwarm">${c.restockRolls > 0 ? `${c.restockRolls} roll` : '0 roll'}</td>
           <td class="py-2.5 px-2.5">
             <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${c.badgeClass}">${c.status}</span>
           </td>
         </tr>
-      `).join(''));
+      `).join('');
 
+      const coTbody = document.getElementById('checkout-list-tbody');
       if (state.ribbonCheckouts.length === 0) {
-        setElHTML('checkout-list-tbody', `<tr><td colspan="5" class="py-6 text-center text-inkmuted">Belum ada riwayat checkout pita.</td></tr>`);
+        coTbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-inkmuted">Belum ada riwayat checkout pita.</td></tr>`;
       } else {
-        setElHTML('checkout-list-tbody', state.ribbonCheckouts.map(co => {
+        coTbody.innerHTML = state.ribbonCheckouts.map(co => {
           const done = co.status === 'Sudah Diterima';
-          const rolls = Math.round(Number(co.rolls) || 0);
           return `
             <tr>
               <td class="py-2 px-2">
@@ -1756,7 +1654,7 @@
                 <div class="text-[10px] text-inkmuted">${co.date}</div>
               </td>
               <td class="py-2 px-2 font-semibold text-inkwarm">${co.color}</td>
-              <td class="py-2 px-2 text-right font-bold text-inkwarm">${formatNumber(rolls)} roll</td>
+              <td class="py-2 px-2 text-right font-bold text-inkwarm">${formatNumber(co.rolls)}</td>
               <td class="py-2 px-2">
                 <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${done ? 'bg-emerald-100 text-emerald-800' : 'bg-babypink text-pastelredDark'}">
                   ${co.status}
@@ -1764,38 +1662,39 @@
               </td>
               <td class="py-2 px-2 text-right whitespace-nowrap">
                 ${!done ? `<button type="button" onclick="markRibbonReceived('${co.id}')" class="px-2 py-1 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-800 text-[10px] font-bold mr-1 transition cursor-pointer">Terima</button>` : ''}
-                <button type="button" onclick="deleteRibbonCheckout('${co.id}')" aria-label="Hapus checkout" class="p-1 rounded-xl text-rose-700 hover:bg-babypink transition cursor-pointer">
+                <button type="button" onclick="deleteRibbonCheckout('${co.id}')" aria-label="Hapus checkout" class="p-1 rounded-xl text-pastelredDark hover:bg-babypink transition cursor-pointer">
                   <i data-lucide="trash-2" class="w-3.5 h-3.5 inline"></i>
                 </button>
               </td>
             </tr>
           `;
-        }).join(''));
+        }).join('');
       }
 
+      const adsTbody = document.getElementById('ads-list-tbody');
       if (state.ads.length === 0) {
-        setElHTML('ads-list-tbody', `<tr><td colspan="3" class="py-6 text-center text-inkmuted">Belum ada riwayat biaya iklan harian.</td></tr>`);
+        adsTbody.innerHTML = `<tr><td colspan="3" class="py-6 text-center text-inkmuted">Belum ada riwayat biaya iklan harian.</td></tr>`;
       } else {
-        setElHTML('ads-list-tbody', state.ads.map(ad => `
+        adsTbody.innerHTML = state.ads.map(ad => `
           <tr>
             <td class="py-2 px-2.5 text-inkwarm">${ad.date}</td>
             <td class="py-2 px-2.5 text-right font-bold text-pastelredDark">${formatIDR(ad.amount)}</td>
             <td class="py-2 px-2.5 text-center">
-              <button type="button" onclick="deleteAdItem('${ad.id}')" aria-label="Hapus iklan" class="p-1.5 rounded-xl text-rose-700 hover:bg-babypink transition cursor-pointer">
+              <button type="button" onclick="deleteAdItem('${ad.id}')" aria-label="Hapus iklan" class="p-1.5 rounded-xl text-pastelredDark hover:bg-babypink transition cursor-pointer">
                 <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
               </button>
             </td>
           </tr>
-        `).join(''));
+        `).join('');
       }
     }
 
     function handleCheckoutSubmit(e) {
       e.preventDefault();
-      const date = document.getElementById('co-date')?.value || todayISO();
-      const color = document.getElementById('co-color')?.value || 'Baby Pink';
-      const code = (document.getElementById('co-code')?.value || '').trim();
-      const rolls = Math.round(Number(document.getElementById('co-rolls')?.value) || 0);
+      const date = document.getElementById('co-date').value;
+      const color = document.getElementById('co-color').value;
+      const code = document.getElementById('co-code').value.trim();
+      const rolls = Math.floor(Number(document.getElementById('co-rolls').value) || 0);
 
       if (!code || rolls <= 0) {
         showToast('Lengkapi kode PO dan jumlah roll.', 'error');
@@ -1811,21 +1710,19 @@
         status: 'Dalam Pengiriman',
       });
       saveState();
-      const codeEl = document.getElementById('co-code');
-      const rollsEl = document.getElementById('co-rolls');
-      if (codeEl) codeEl.value = '';
-      if (rollsEl) rollsEl.value = '';
+      document.getElementById('co-code').value = '';
+      document.getElementById('co-rolls').value = '';
       renderAll();
       showToast(`Checkout pita ${color} (${rolls} roll) dicatat.`);
     }
 
     function markRibbonReceived(id) {
       const target = state.ribbonCheckouts.find(c => c.id === id);
-      if (!target) return;
+      if (!target || target.status === 'Sudah Diterima') return;
       target.status = 'Sudah Diterima';
       saveState();
       renderAll();
-      showToast(`Pita ${target.color} (+${target.rolls} roll) ditambahkan ke Stok Pita.`);
+      showToast(`Pita ${target.color} ditandai Sudah Diterima.`);
     }
 
     function deleteRibbonCheckout(id) {
@@ -1837,8 +1734,8 @@
 
     function handleAdSubmit(e) {
       e.preventDefault();
-      const date = document.getElementById('ad-date')?.value || todayISO();
-      const amount = Number(document.getElementById('ad-amount')?.value) || 0;
+      const date = document.getElementById('ad-date').value;
+      const amount = Number(document.getElementById('ad-amount').value) || 0;
 
       state.ads.unshift({
         id: 'ad-' + Date.now(),
@@ -1846,8 +1743,7 @@
         amount,
       });
       saveState();
-      const amountEl = document.getElementById('ad-amount');
-      if (amountEl) amountEl.value = '';
+      document.getElementById('ad-amount').value = '';
       renderAll();
       showToast(`Biaya iklan ${formatIDR(amount)} ditambahkan.`);
     }
@@ -1860,62 +1756,50 @@
     }
 
     // ==================== DATA UTAMA, CSV & RESET ====================
-    function setInputVal(id, val) {
-      const el = document.getElementById(id);
-      if (el) el.value = val;
-    }
-
-    function getInputNum(id, fallback) {
-      const el = document.getElementById(id);
-      if (!el) return fallback;
-      const n = Number(el.value);
-      return Number.isFinite(n) ? n : fallback;
-    }
-
     function renderSettingsSection() {
       const s = state.settings;
-      setInputVal('cfg-max-rolls', s.maxRolls);
-      setInputVal('cfg-per-roll', s.ribbonPerRoll);
-      setInputVal('cfg-yield-per-roll', s.yieldPerRoll);
-      setInputVal('cfg-ship-days', s.shippingDays);
-      setInputVal('cfg-history-days', s.historyDays);
-      setInputVal('cfg-admin-pct', s.adminPct);
-      setInputVal('cfg-fixed-fee', s.fixedFee);
-      setInputVal('cfg-packing-fee', s.packingFee);
-      setInputVal('cfg-price-plain', s.pricePlain);
-      setInputVal('cfg-price-glitter', s.priceGlitter);
-      setInputVal('cfg-ribbon-price', s.ribbonPrice);
-      setInputVal('cfg-skewer-1000', s.skewerPer1000);
-      setInputVal('cfg-glue-1000', s.gluePer1000);
-      setInputVal('cfg-base-wage', s.baseWage);
-      setInputVal('cfg-glitter-wage', s.glitterWage);
-      setInputVal('cfg-glitter-1000', s.glitterPer1000);
+      document.getElementById('cfg-max-rolls').value = s.maxRolls;
+      document.getElementById('cfg-per-roll').value = s.ribbonPerRoll;
+      document.getElementById('cfg-yield-per-roll').value = s.yieldPerRoll;
+      document.getElementById('cfg-ship-days').value = s.shippingDays;
+      document.getElementById('cfg-history-days').value = s.historyDays;
+      document.getElementById('cfg-admin-pct').value = s.adminPct;
+      document.getElementById('cfg-fixed-fee').value = s.fixedFee;
+      document.getElementById('cfg-packing-fee').value = s.packingFee;
+      document.getElementById('cfg-price-plain').value = s.pricePlain;
+      document.getElementById('cfg-price-glitter').value = s.priceGlitter;
+      document.getElementById('cfg-ribbon-price').value = s.ribbonPrice;
+      document.getElementById('cfg-skewer-1000').value = s.skewerPer1000;
+      document.getElementById('cfg-glue-1000').value = s.gluePer1000;
+      document.getElementById('cfg-base-wage').value = s.baseWage;
+      document.getElementById('cfg-glitter-wage').value = s.glitterWage;
+      document.getElementById('cfg-glitter-1000').value = s.glitterPer1000;
 
-      setElHTML('hpp-formula-summary', `
+      document.getElementById('hpp-formula-summary').innerHTML = `
         <span>HPP Otomatis Tanpa Glitter: <strong>${formatDecimalIDR(computeUnitHPP('Tanpa Glitter'))}</strong> / tangkai</span>
         <span>HPP Otomatis Glitter: <strong>${formatDecimalIDR(computeUnitHPP('Glitter'))}</strong> / tangkai</span>
-      `);
+      `;
     }
 
     function handleSettingsSubmit(e) {
       e.preventDefault();
       state.settings = {
-        maxRolls: Math.max(1, Math.round(getInputNum('cfg-max-rolls', 50))),
-        ribbonPerRoll: Math.max(1, Math.round(getInputNum('cfg-per-roll', 25))),
-        yieldPerRoll: Math.max(0.1, getInputNum('cfg-yield-per-roll', 25.5)),
-        shippingDays: Math.max(1, Math.round(getInputNum('cfg-ship-days', 4))),
-        historyDays: Math.max(1, Math.round(getInputNum('cfg-history-days', 7))),
-        adminPct: Math.max(0, getInputNum('cfg-admin-pct', 24)),
-        fixedFee: Math.max(0, getInputNum('cfg-fixed-fee', 1250)),
-        packingFee: Math.max(0, getInputNum('cfg-packing-fee', 500)),
-        pricePlain: Math.max(0, getInputNum('cfg-price-plain', 3485)),
-        priceGlitter: Math.max(0, getInputNum('cfg-price-glitter', 3985)),
-        ribbonPrice: Math.max(0, getInputNum('cfg-ribbon-price', 13000)),
-        skewerPer1000: Math.max(0, getInputNum('cfg-skewer-1000', 15000)),
-        gluePer1000: Math.max(0, getInputNum('cfg-glue-1000', 25000)),
-        baseWage: Math.max(0, getInputNum('cfg-base-wage', 550)),
-        glitterWage: Math.max(0, getInputNum('cfg-glitter-wage', 100)),
-        glitterPer1000: Math.max(0, getInputNum('cfg-glitter-1000', 95000)),
+        maxRolls: Math.max(1, Number(document.getElementById('cfg-max-rolls').value) || 50),
+        ribbonPerRoll: Math.max(1, Number(document.getElementById('cfg-per-roll').value) || 25),
+        yieldPerRoll: 25,
+        shippingDays: Math.max(1, Number(document.getElementById('cfg-ship-days').value) || 4),
+        historyDays: Math.max(1, Number(document.getElementById('cfg-history-days').value) || 7),
+        adminPct: Math.max(0, Number(document.getElementById('cfg-admin-pct').value) || 24),
+        fixedFee: Math.max(0, Number(document.getElementById('cfg-fixed-fee').value) || 1250),
+        packingFee: Math.max(0, Number(document.getElementById('cfg-packing-fee').value) || 500),
+        pricePlain: Math.max(0, Number(document.getElementById('cfg-price-plain').value) || 3485),
+        priceGlitter: Math.max(0, Number(document.getElementById('cfg-price-glitter').value) || 3985),
+        ribbonPrice: Math.max(0, Number(document.getElementById('cfg-ribbon-price').value) || 13000),
+        skewerPer1000: Math.max(0, Number(document.getElementById('cfg-skewer-1000').value) || 15000),
+        gluePer1000: Math.max(0, Number(document.getElementById('cfg-glue-1000').value) || 25000),
+        baseWage: Math.max(0, Number(document.getElementById('cfg-base-wage').value) || 550),
+        glitterWage: Math.max(0, Number(document.getElementById('cfg-glitter-wage').value) || 100),
+        glitterPer1000: Math.max(0, Number(document.getElementById('cfg-glitter-1000').value) || 95000),
       };
       saveState();
       renderAll();
@@ -1923,52 +1807,48 @@
     }
 
     function exportSalesCSV() {
-      try {
-        const metrics = calculateMetrics();
-        const headers = [
-          'Tanggal Pesanan',
-          'ID Pesanan',
-          'Tanggal Kirim',
-          'Warna Bunga',
-          'Varian',
-          'Jumlah Tangkai',
-          'Omzet ID',
-          'HPP ID',
-          'Admin Marketplace',
-          'Potongan Tetap',
-          'Biaya Packing',
-          'Penerimaan Bersih',
-        ];
-        const csvLines = metrics.salesRows.map(r => [
-          r.orderDate,
-          `"${String(r.orderId).replace(/"/g, '""')}"`,
-          r.shipDate,
-          `"${r.color}"`,
-          `"${r.variant}"`,
-          r.qty,
-          r.rowOmzet,
-          Math.round(r.rowHpp),
-          r.rowAdmin,
-          r.rowFixed,
-          r.rowPacking,
-          r.rowNet,
-        ]);
-        const blob = new Blob(
-          ['\uFEFF' + [headers.join(','), ...csvLines.map(line => line.join(','))].join('\n')],
-          { type: 'text/csv;charset=utf-8;' }
-        );
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `niss_florist_penjualan_${todayISO()}.csv`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        showToast('File CSV penjualan diunduh.');
-      } catch (e) {
-        showToast('Gagal mengekspor CSV.', 'error');
-      }
+      const metrics = calculateMetrics();
+      const headers = [
+        'Tanggal Pesanan',
+        'ID Pesanan',
+        'Tanggal Kirim',
+        'Warna Bunga',
+        'Varian',
+        'Jumlah Tangkai',
+        'Omzet ID',
+        'HPP ID',
+        'Admin Marketplace',
+        'Potongan Tetap',
+        'Biaya Packing',
+        'Penerimaan Bersih',
+      ];
+      const csvLines = metrics.salesRows.map(r => [
+        r.orderDate,
+        `"${String(r.orderId).replace(/"/g, '""')}"`,
+        r.shipDate,
+        `"${r.color}"`,
+        `"${r.variant}"`,
+        r.qty,
+        r.rowOmzet,
+        Math.round(r.rowHpp),
+        r.rowAdmin,
+        r.rowFixed,
+        r.rowPacking,
+        r.rowNet,
+      ]);
+      const blob = new Blob(
+        ['\uFEFF' + [headers.join(','), ...csvLines.map(line => line.join(','))].join('\n')],
+        { type: 'text/csv;charset=utf-8;' }
+      );
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `niss_florist_penjualan_${todayISO()}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('File CSV penjualan diunduh.');
     }
 
     function confirmResetAllData() {
@@ -1989,13 +1869,13 @@
       try {
         const iconSvg = encodeURIComponent(
           `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
-            <rect width="192" height="192" rx="44" fill="#DCEEFF"/>
-            <circle cx="96" cy="96" r="54" fill="#4A90E2" opacity="0.22"/>
-            <circle cx="96" cy="70" r="20" fill="#357ABD"/>
-            <circle cx="120" cy="88" r="20" fill="#357ABD"/>
-            <circle cx="110" cy="116" r="20" fill="#357ABD"/>
-            <circle cx="82" cy="116" r="20" fill="#357ABD"/>
-            <circle cx="72" cy="88" r="20" fill="#357ABD"/>
+            <rect width="192" height="192" rx="44" fill="#E5F1FF"/>
+            <circle cx="96" cy="96" r="54" fill="#5B9BE6" opacity="0.24"/>
+            <circle cx="96" cy="70" r="20" fill="#2867B2"/>
+            <circle cx="120" cy="88" r="20" fill="#2867B2"/>
+            <circle cx="110" cy="116" r="20" fill="#2867B2"/>
+            <circle cx="82" cy="116" r="20" fill="#2867B2"/>
+            <circle cx="72" cy="88" r="20" fill="#2867B2"/>
             <circle cx="96" cy="96" r="14" fill="#FFFFFF"/>
           </svg>`
         );
@@ -2004,8 +1884,8 @@
           short_name: 'niss.florist',
           start_url: './',
           display: 'standalone',
-          background_color: '#F7FBFF',
-          theme_color: '#DCEEFF',
+          background_color: '#FFFFFF',
+          theme_color: '#E5F1FF',
           icons: [{ src: `data:image/svg+xml,${iconSvg}`, sizes: '192x192', type: 'image/svg+xml' }],
         };
         const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
@@ -2032,17 +1912,15 @@
       window.addEventListener('beforeinstallprompt', e => {
         e.preventDefault();
         deferredInstallPrompt = e;
-        document.getElementById('pwa-install-banner')?.classList.remove('hidden');
-        refreshIconsSafe();
+        document.getElementById('pwa-install-banner').classList.remove('hidden');
+        lucide.createIcons();
       });
 
-      try {
-        const standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
-        if (!standalone && /Android/i.test(navigator.userAgent)) {
-          document.getElementById('pwa-install-banner')?.classList.remove('hidden');
-          setElText('btn-install-pwa', 'Panduan');
-        }
-      } catch (e) {}
+      const standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+      if (!standalone && /Android/i.test(navigator.userAgent)) {
+        document.getElementById('pwa-install-banner').classList.remove('hidden');
+        document.getElementById('btn-install-pwa').textContent = 'Panduan';
+      }
     }
 
     async function triggerPwaInstall() {
@@ -2050,44 +1928,33 @@
         deferredInstallPrompt.prompt();
         await deferredInstallPrompt.userChoice;
         deferredInstallPrompt = null;
-        document.getElementById('pwa-install-banner')?.classList.add('hidden');
+        document.getElementById('pwa-install-banner').classList.add('hidden');
       } else {
         showToast('Buka menu titik tiga (⋮) browser lalu pilih "Tambahkan ke layar utama".');
       }
     }
 
     function dismissInstallBanner() {
-      document.getElementById('pwa-install-banner')?.classList.add('hidden');
+      document.getElementById('pwa-install-banner').classList.add('hidden');
     }
 
     // ==================== INISIALISASI ====================
-    function initApp() {
+    window.addEventListener('DOMContentLoaded', () => {
       const today = todayISO();
-      setInputVal('order-date', today);
-      setInputVal('order-ship-date', today);
-      setInputVal('prod-date', today);
-      setInputVal('co-date', today);
-      setInputVal('ad-date', today);
+      document.getElementById('order-date').value = today;
+      document.getElementById('order-ship-date').value = today;
+      document.getElementById('prod-date').value = today;
+      document.getElementById('co-date').value = today;
+      document.getElementById('ad-date').value = today;
 
       const colorOptions = buildColorSelectHTML('Baby Pink');
-      setElHTML('prod-color', colorOptions);
-      setElHTML('co-color', colorOptions);
+      document.getElementById('prod-color').innerHTML = colorOptions;
+      document.getElementById('co-color').innerHTML = colorOptions;
 
       addOrderItemRow('Baby Pink', 'Glitter', '');
       setupPWA();
       renderAll();
-
-      // Render ulang sekali lagi setelah seluruh script defer selesai dimuat
-      window.addEventListener('load', () => {
-        renderAll();
-      });
-    }
-
-    if (document.readyState === 'loading') {
-      window.addEventListener('DOMContentLoaded', initApp);
-    } else {
-      initApp();
-    }
+    });
   </script>
 </body>
 </html>
