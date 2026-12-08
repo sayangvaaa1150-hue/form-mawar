@@ -173,7 +173,7 @@
       <div class="flex items-center gap-2 shrink-0">
       <span id="active-employee-label" class="hidden sm:inline text-[11px] font-bold text-blue-800"></span>
       <button type="button" onclick="logoutEmployee()" class="px-2.5 py-2 rounded-xl border border-blue-200 text-blue-800 text-[11px] font-bold hover:bg-blue-50">Keluar</button>
-      <button type="button" onclick="openScannerFromAnyTab()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-pastelred hover:bg-pastelredDark active:scale-[0.98] text-white text-xs font-semibold shadow-xs transition cursor-pointer shrink-0">
+      <button id="header-scan-button" type="button" onclick="openScannerFromAnyTab()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-pastelred hover:bg-pastelredDark active:scale-[0.98] text-white text-xs font-semibold shadow-xs transition cursor-pointer shrink-0">
         <i data-lucide="scan-barcode" class="w-4 h-4"></i>
         <span>Scan Resi</span>
       </button>
@@ -517,7 +517,7 @@
         <div>
           <h2 class="font-display font-bold text-base sm:text-lg text-inkwarm">Stok Bunga Siap Dijual &amp; Stok Pita (13 Warna)</h2>
           <p class="text-xs text-inkmuted">
-            Isi stok awal sesuai persediaan saat mulai memakai aplikasi. Tentukan juga minimal stok pita dalam roll. Peringatan muncul jika stok tersedia kurang dari 30% batas minimal.
+            Isi stok awal sesuai persediaan saat mulai memakai aplikasi. Tentukan juga minimal stok pita dalam roll. Status pita mengacu pada stok tersedia dibandingkan stok minimal: Aman di atas 50%, Waspada di atas 30% sampai 50%, dan Kritis 30% atau kurang.
           </p>
         </div>
 
@@ -854,6 +854,25 @@
     state.salaryPayments = Array.isArray(state.salaryPayments) ? state.salaryPayments : [];
     let currentEmployee = localStorage.getItem('niss_florist_current_employee') || '';
     const EMPLOYEES = ['Deva', 'Nisa', 'Warda'];
+    // Hak akses antarmuka: Deva = admin; Nisa/Warda = tugas dan produksi.
+    // Catatan: pengamanan sebenarnya tetap wajib diterapkan di Firestore Rules.
+    function isAdmin() { return currentEmployee === 'Deva'; }
+    function isProductionStaff() { return ['Deva', 'Nisa', 'Warda'].includes(currentEmployee); }
+    function requireAdmin(action = 'mengubah data') {
+      if (isAdmin()) return true;
+      showToast(`Akses ditolak. Hanya Deva yang boleh ${action}.`, 'error');
+      return false;
+    }
+    function applyRoleAccess() {
+      const allowed = isAdmin()
+        ? ['dashboard', 'penjualan', 'tugas', 'produksi', 'stok-iklan', 'data-utama']
+        : ['tugas', 'produksi'];
+      document.querySelectorAll('.bottom-nav-btn').forEach(btn => {
+        btn.style.display = allowed.includes(btn.dataset.nav) ? '' : 'none';
+      });
+      const scannerButton = document.getElementById('header-scan-button');
+      if (scannerButton) scannerButton.style.display = isAdmin() ? '' : 'none';
+    }
     let deferredInstallPrompt = null;
     let activeConfirmCallback = null;
     let scannerStream = null;
@@ -902,7 +921,9 @@
       const label = document.getElementById('active-employee-label');
       label.textContent = 'Login: ' + name;
       label.classList.remove('hidden');
+      applyRoleAccess();
       renderAll();
+      switchTab(isAdmin() ? 'dashboard' : 'tugas');
     }
 
     function logoutEmployee() {
@@ -911,6 +932,9 @@
       document.body.classList.add('auth-locked');
       document.getElementById('login-screen').classList.remove('hidden');
       document.getElementById('active-employee-label').classList.add('hidden');
+      document.querySelectorAll('.bottom-nav-btn').forEach(btn => btn.style.display = '');
+      const scannerButton = document.getElementById('header-scan-button');
+      if (scannerButton) scannerButton.style.display = '';
     }
 
     // Jembatan untuk autentikasi dan sinkronisasi Firebase.
@@ -922,7 +946,9 @@
       const label = document.getElementById('active-employee-label');
       label.textContent = 'Login: ' + name;
       label.classList.remove('hidden');
+      applyRoleAccess();
       renderAll();
+      switchTab(name === 'Deva' ? 'dashboard' : 'tugas');
     };
     window.applyRemoteAppState = function(remoteState) {
       if (!remoteState || typeof remoteState !== 'object') return;
@@ -945,6 +971,7 @@
     }
 
     function markEmployeePaid(name) {
+      if (!requireAdmin('mengelola pembayaran gaji')) return;
       const row = employeeEarnings().find(x => x.name === name);
       if (!row || row.due <= 0) { showToast('Tidak ada gaji yang perlu dibayarkan.'); return; }
       state.salaryPayments = state.salaryPayments || [];
@@ -1048,6 +1075,11 @@
     }
 
     function switchTab(tabId) {
+      const staffAllowed = ['tugas', 'produksi'];
+      if (!isAdmin() && !staffAllowed.includes(tabId)) {
+        showToast('Menu ini hanya dapat dibuka oleh Deva.', 'error');
+        tabId = 'tugas';
+      }
       document.querySelectorAll('.tab-view').forEach(sec => sec.classList.add('hidden'));
       document.getElementById('view-' + tabId)?.classList.remove('hidden');
 
@@ -1182,8 +1214,15 @@
 
         const ribbonStock = initRibbon + receivedRibbon - produced;
         const minRibbonRolls = Math.max(0, Math.floor(Number(state.minRibbonStock?.[c.name]) || 0));
-        const lowRibbonStock = minRibbonRolls > 0 && Math.max(0, ribbonStock) < (minRibbonRolls * perRoll * 0.3);
-        const minRestockRolls = lowRibbonStock ? Math.max(0, Math.ceil((minRibbonRolls * perRoll - Math.max(0, ribbonStock) - shippingRibbon) / perRoll)) : 0;
+        const minRibbonStems = minRibbonRolls * perRoll;
+        const stockRatio = minRibbonStems > 0 ? Math.max(0, ribbonStock) / minRibbonStems : 1;
+        let ribbonStatus = 'Aman';
+        if (minRibbonStems > 0 && stockRatio <= 0.30) ribbonStatus = 'Kritis';
+        else if (minRibbonStems > 0 && stockRatio <= 0.50) ribbonStatus = 'Waspada';
+        const lowRibbonStock = ribbonStatus !== 'Aman';
+        const minRestockRolls = minRibbonStems > 0
+          ? Math.max(0, Math.ceil((minRibbonStems - Math.max(0, ribbonStock) - shippingRibbon) / perRoll))
+          : 0;
 
         const dailyRate = sold / histDays;
         const projectedNeed = Math.ceil(dailyRate * shipDays);
@@ -1201,6 +1240,9 @@
           ribbonStock,
           shippingRibbon,
           minRibbonRolls,
+          minRibbonStems,
+          stockRatio,
+          ribbonStatus,
           lowRibbonStock,
           minRestockRolls,
           projectedNeed,
@@ -1215,13 +1257,13 @@
         freeCapacity = Math.max(0, freeCapacity - restockStems);
         const restockRolls = Math.ceil(restockStems / perRoll);
 
-        let status = 'Aman';
+        let status = c.ribbonStatus;
         let badgeClass = 'bg-emerald-100 text-emerald-800 border-emerald-200';
 
-        if (c.flowerStock < 0 || c.ribbonStock < 0 || (c.projectedNeed > 0 && c.flowerStock <= 0)) {
-          status = 'KRITIS';
+        if (c.ribbonStatus === 'Kritis' || c.ribbonStock < 0 || c.flowerStock < 0 || (c.projectedNeed > 0 && c.flowerStock <= 0)) {
+          status = 'Kritis';
           badgeClass = 'bg-pastelred/20 text-pastelredDark border-pastelred/40';
-        } else if (c.lowRibbonStock || restockStems > 0 || (c.projectedNeed > 0 && c.flowerStock < c.projectedNeed)) {
+        } else if (c.ribbonStatus === 'Waspada' || (c.projectedNeed > 0 && c.flowerStock < c.projectedNeed)) {
           status = 'Waspada';
           badgeClass = 'bg-amber-100 text-amber-800 border-amber-200';
         }
@@ -1442,6 +1484,7 @@
 
     function handleOrderSubmit(e) {
       e.preventDefault();
+      if (!requireAdmin('mengelola penjualan')) return;
       const orderDate = document.getElementById('order-date').value;
       const orderId = document.getElementById('order-id').value.trim();
       const shipDate = document.getElementById('order-ship-date').value;
@@ -1492,6 +1535,7 @@
     }
 
     function deleteSaleItem(id) {
+      if (!requireAdmin('menghapus penjualan')) return;
       openConfirmModal('Hapus Transaksi', 'Hapus baris transaksi penjualan ini?', () => {
         state.sales = state.sales.filter(s => s.id !== id);
         saveState();
@@ -1680,11 +1724,15 @@
     }
 
     function toggleProductionTask(color) {
+      if (!isProductionStaff()) { showToast('Silakan login terlebih dahulu.', 'error'); return; }
       const taskDate = todayISO();
       const key = `${taskDate}|${color}`;
       state.completedTasks = state.completedTasks || {};
       state.completedTasks[key] = !state.completedTasks[key];
       saveState();
+      if (typeof window.saveProductionTaskToCloud === 'function') {
+        window.saveProductionTaskToCloud(taskDate, color, state.completedTasks[key]);
+      }
       renderTasksSection();
       showToast(state.completedTasks[key] ? `Tugas ${color} ditandai selesai.` : `Tugas ${color} dibuka kembali.`);
     }
@@ -1734,28 +1782,36 @@
       const qty = Number(document.getElementById('prod-qty').value) || 0;
       const target = computePrevDayTarget(date, color);
 
-      if (!EMPLOYEES.includes(currentEmployee)) { showToast('Silakan login sebagai karyawan terlebih dahulu.', 'error'); return; }
+      if (!isProductionStaff()) { showToast('Silakan login sebagai karyawan terlebih dahulu.', 'error'); return; }
       if (qty <= 0) { showToast('Jumlah produksi harus lebih dari 0.', 'error'); return; }
       const ribbonAvailable = calculateMetrics().colorSummary.find(c => c.name === color)?.ribbonStock || 0;
       if (qty > ribbonAvailable) { showToast(`Stok pita ${color} tidak cukup. Tersedia ${formatNumber(ribbonAvailable)} tangkai, dibutuhkan ${formatNumber(qty)} tangkai.`, 'error'); return; }
 
-      state.production.unshift({
+      const productionRecord = {
         id: 'prod-' + Date.now(),
         date,
         color,
         target,
         qty,
         employee: currentEmployee,
-      });
+      };
+      state.production.unshift(productionRecord);
       saveState();
+      if (typeof window.saveProductionRecordToCloud === 'function') {
+        window.saveProductionRecordToCloud(productionRecord);
+      }
       document.getElementById('prod-qty').value = '';
       renderAll();
       showToast(`Produksi ${color} (${qty} tangkai) tersimpan.`);
     }
 
     function deleteProductionItem(id) {
+      if (!requireAdmin('menghapus riwayat produksi')) return;
       state.production = state.production.filter(p => p.id !== id);
       saveState();
+      if (typeof window.deleteProductionRecordFromCloud === 'function') {
+        window.deleteProductionRecordFromCloud(id);
+      }
       renderAll();
       showToast('Catatan produksi dihapus.');
     }
@@ -1781,9 +1837,7 @@
               ${diff >= 0 ? '+' + formatNumber(diff) : formatNumber(diff)}
             </td>
             <td class="py-2.5 px-3 text-center">
-              <button type="button" onclick="deleteProductionItem('${p.id}')" aria-label="Hapus produksi" class="p-1.5 rounded-xl text-pastelredDark hover:bg-babypink transition cursor-pointer">
-                <i data-lucide="trash-2" class="w-4 h-4"></i>
-              </button>
+              ${isAdmin() ? `<button type="button" onclick="deleteProductionItem('${p.id}')" aria-label="Hapus produksi" class="p-1.5 rounded-xl text-pastelredDark hover:bg-babypink transition cursor-pointer"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : '<span class="text-slate-300">—</span>'}
             </td>
           </tr>
         `;
@@ -1792,7 +1846,9 @@
 
     // ==================== STOK, CHECKOUT PITA & IKLAN ====================
     function updateInitialStock(kind, colorName, val) {
-      const num = Number(val) || 0;
+      if (!requireAdmin('mengubah stok awal')) return;
+      const num = Math.floor(Number(val) || 0);
+      if (num < 0) { showToast('Stok tidak boleh kurang dari 0.', 'error'); renderAll(); return; }
       if (kind === 'flower') {
         state.initFlowerStock[colorName] = num;
       } else {
@@ -1804,6 +1860,7 @@
     }
 
     function updateMinimumRibbonStock(colorName, val) {
+      if (!requireAdmin('mengubah stok minimal')) return;
       const num = Math.max(0, Math.floor(Number(val) || 0));
       state.minRibbonStock = state.minRibbonStock || createEmptyColorMap();
       state.minRibbonStock[colorName] = num;
@@ -1886,6 +1943,7 @@
 
     function handleCheckoutSubmit(e) {
       e.preventDefault();
+      if (!requireAdmin('mencatat checkout pita')) return;
       const date = document.getElementById('co-date').value;
       const color = document.getElementById('co-color').value;
       const code = document.getElementById('co-code').value.trim();
@@ -1912,6 +1970,7 @@
     }
 
     function markRibbonReceived(id) {
+      if (!requireAdmin('mencatat penerimaan pita')) return;
       const target = state.ribbonCheckouts.find(c => c.id === id);
       if (!target) return;
       target.status = 'Sudah Diterima';
@@ -1921,6 +1980,7 @@
     }
 
     function deleteRibbonCheckout(id) {
+      if (!requireAdmin('menghapus checkout pita')) return;
       state.ribbonCheckouts = state.ribbonCheckouts.filter(c => c.id !== id);
       saveState();
       renderAll();
@@ -1929,6 +1989,7 @@
 
     function handleAdSubmit(e) {
       e.preventDefault();
+      if (!requireAdmin('mengelola biaya iklan')) return;
       const date = document.getElementById('ad-date').value;
       const amount = Number(document.getElementById('ad-amount').value) || 0;
 
@@ -1944,6 +2005,7 @@
     }
 
     function deleteAdItem(id) {
+      if (!requireAdmin('menghapus biaya iklan')) return;
       state.ads = state.ads.filter(a => a.id !== id);
       saveState();
       renderAll();
@@ -1978,6 +2040,7 @@
 
     function handleSettingsSubmit(e) {
       e.preventDefault();
+      if (!requireAdmin('mengubah pengaturan')) return;
       state.settings = {
         maxRolls: Math.max(1, Number(document.getElementById('cfg-max-rolls').value) || 50),
         ribbonPerRoll: Math.max(1, Number(document.getElementById('cfg-per-roll').value) || 25),
@@ -2002,6 +2065,7 @@
     }
 
     function exportSalesCSV() {
+      if (!requireAdmin('mengekspor data penjualan')) return;
       const metrics = calculateMetrics();
       const headers = [
         'Tanggal Pesanan',
@@ -2047,6 +2111,7 @@
     }
 
     function confirmResetAllData() {
+      if (!requireAdmin('mereset seluruh data')) return;
       openConfirmModal(
         'Reset Semua Transaksi & Stok',
         'Seluruh transaksi penjualan, produksi, stok awal bunga & pita, checkout pita, dan iklan akan dikosongkan ke 0 / []. Lanjutkan?',
@@ -2155,7 +2220,7 @@
   <script type="module">
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
     import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
-    import { getFirestore, doc, getDoc, runTransaction, onSnapshot, setDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+    import { getFirestore, doc, runTransaction, onSnapshot, setDoc, deleteDoc, collection, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 
     const firebaseConfig = {
       apiKey: 'AIzaSyAjzjPpZpbF-48XQthCyHWe8zK_yH73gp8',
@@ -2170,16 +2235,39 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
     const sharedStateRef = doc(db, 'appData', 'main');
+    const productionCollection = collection(db, 'employeeProduction');
+    const taskCollection = collection(db, 'productionTasks');
     const employeeEmails = {
       Deva: 'deva@nissflorist.app',
       Nisa: 'nisa@nissflorist.app',
       Warda: 'warda@nissflorist.app'
     };
+    const adminEmail = 'deva@nissflorist.app';
     let stopListening = null;
+    let stopProductionListening = null;
+    let stopTaskListening = null;
     let cloudReady = false;
     let saveTimer = null;
     let lastRemoteJson = '';
+    let latestSharedState = null;
+    let remoteProductionRecords = [];
+    let remoteTaskMap = {};
 
+    function publishCombinedState() {
+      if (!latestSharedState) return;
+      const productionById = new Map();
+      (Array.isArray(latestSharedState.production) ? latestSharedState.production : []).forEach(item => productionById.set(item.id, item));
+      remoteProductionRecords.forEach(item => productionById.set(item.id, item));
+      const completedTasks = {
+        ...(latestSharedState.completedTasks && typeof latestSharedState.completedTasks === 'object' ? latestSharedState.completedTasks : {}),
+        ...remoteTaskMap
+      };
+      window.applyRemoteAppState({
+        ...latestSharedState,
+        production: Array.from(productionById.values()).sort((a, b) => String(b.date || '').localeCompare(String(a.date || ''))),
+        completedTasks
+      });
+    }
     function showLoginError(message) {
       const el = document.getElementById('login-error');
       if (!el) return;
@@ -2222,8 +2310,9 @@
       catch (error) { showToast('Gagal keluar. Periksa koneksi internet.', 'error'); }
     };
 
+    // Dokumen utama hanya boleh ditulis akun Deva. Akun staf memakai koleksi khusus.
     window.queueCloudSave = function(appState) {
-      if (!cloudReady || !auth.currentUser) return;
+      if (!cloudReady || !auth.currentUser || auth.currentUser.email !== adminEmail) return;
       clearTimeout(saveTimer);
       saveTimer = setTimeout(async () => {
         try {
@@ -2234,14 +2323,56 @@
           showToast('Data berhasil disinkronkan ke semua perangkat.');
         } catch (error) {
           console.error('Firestore save failed:', error);
-          showToast('Data tersimpan di HP ini, tetapi gagal disinkronkan. Periksa internet.', 'error');
+          showToast('Gagal menyinkronkan data. Periksa koneksi dan Firestore Rules.', 'error');
         }
       }, 650);
+    };
+
+    window.saveProductionRecordToCloud = async function(record) {
+      const user = auth.currentUser;
+      if (!user || !record || !record.id) return;
+      if (user.email !== employeeEmails[record.employee]) {
+        showToast('Identitas karyawan tidak cocok. Produksi tidak dikirim.', 'error');
+        return;
+      }
+      const cloudRecord = { ...record, employeeEmail: user.email };
+      try {
+        await setDoc(doc(db, 'employeeProduction', String(record.id)), cloudRecord);
+        showToast('Produksi berhasil disinkronkan.');
+      } catch (error) {
+        console.error('Production sync failed:', error);
+        showToast('Produksi tersimpan di perangkat ini, tetapi gagal disinkronkan.', 'error');
+      }
+    };
+
+    window.deleteProductionRecordFromCloud = async function(id) {
+      if (!auth.currentUser || auth.currentUser.email !== adminEmail) return;
+      try { await deleteDoc(doc(db, 'employeeProduction', String(id))); }
+      catch (error) { console.error('Production delete failed:', error); showToast('Gagal menghapus salinan produksi di cloud.', 'error'); }
+    };
+
+    window.saveProductionTaskToCloud = async function(taskDate, color, completed) {
+      const user = auth.currentUser;
+      if (!user) return;
+      const taskId = encodeURIComponent(`${taskDate}|${color}`);
+      try {
+        await setDoc(doc(db, 'productionTasks', taskId), {
+          taskDate, color, completed: !!completed, updatedBy: user.email, updatedAt: serverTimestamp()
+        });
+      } catch (error) {
+        console.error('Task sync failed:', error);
+        showToast('Centang tugas tersimpan di perangkat ini, tetapi gagal disinkronkan.', 'error');
+      }
     };
 
     onAuthStateChanged(auth, async (user) => {
       cloudReady = false;
       if (stopListening) { stopListening(); stopListening = null; }
+      if (stopProductionListening) { stopProductionListening(); stopProductionListening = null; }
+      if (stopTaskListening) { stopTaskListening(); stopTaskListening = null; }
+      latestSharedState = null;
+      remoteProductionRecords = [];
+      remoteTaskMap = {};
       if (!user) {
         localStorage.removeItem('niss_florist_current_employee');
         document.body.classList.add('auth-locked');
@@ -2253,10 +2384,13 @@
       if (!employee) { await signOut(auth); return; }
       window.completeEmployeeLogin(employee);
       try {
-        // Hanya perangkat pertama yang membuat database bersama yang akan menyalin data lokal awal.
+        // Hanya Deva yang boleh membuat dokumen utama jika belum ada.
         await runTransaction(db, async (transaction) => {
           const snapshot = await transaction.get(sharedStateRef);
           if (!snapshot.exists()) {
+            if (user.email !== adminEmail) {
+              throw new Error('Dokumen data utama belum dibuat. Silakan minta Deva login terlebih dahulu.');
+            }
             const localRaw = localStorage.getItem('niss_florist_empty_init_v1');
             const localState = localRaw ? JSON.parse(localRaw) : null;
             transaction.set(sharedStateRef, {
@@ -2266,22 +2400,44 @@
             });
           }
         });
+
         stopListening = onSnapshot(sharedStateRef, (snapshot) => {
           if (!snapshot.exists()) return;
           const data = snapshot.data();
           if (!data.state || typeof data.state !== 'object') return;
+          latestSharedState = data.state;
           lastRemoteJson = JSON.stringify(data.state);
-          window.applyRemoteAppState(data.state);
+          publishCombinedState();
           cloudReady = true;
           const pin = document.getElementById('login-screen');
           if (pin) pin.classList.add('hidden');
         }, (error) => {
           console.error('Firestore listener failed:', error);
-          showToast('Tidak dapat membaca data bersama. Periksa Firestore Rules dan koneksi.', 'error');
+          showToast('Tidak dapat membaca data utama. Periksa Firestore Rules dan koneksi.', 'error');
+        });
+
+        stopProductionListening = onSnapshot(productionCollection, (snapshot) => {
+          remoteProductionRecords = snapshot.docs.map(item => item.data()).filter(item => item && item.id);
+          publishCombinedState();
+        }, (error) => {
+          console.error('Production listener failed:', error);
+          showToast('Tidak dapat membaca riwayat produksi bersama.', 'error');
+        });
+
+        stopTaskListening = onSnapshot(taskCollection, (snapshot) => {
+          remoteTaskMap = {};
+          snapshot.docs.forEach(item => {
+            const task = item.data();
+            if (task && task.taskDate && task.color) remoteTaskMap[`${task.taskDate}|${task.color}`] = !!task.completed;
+          });
+          publishCombinedState();
+        }, (error) => {
+          console.error('Task listener failed:', error);
+          showToast('Tidak dapat membaca status tugas bersama.', 'error');
         });
       } catch (error) {
-        console.error('Firestore initialization failed:', error);
-        showToast('Gagal menghubungkan database. Periksa Firestore Rules dan koneksi.', 'error');
+        console.error('Firebase initialization failed:', error);
+        showToast(error.message || 'Gagal menghubungkan database. Periksa Firestore Rules dan koneksi.', 'error');
       }
     });
   </script>
