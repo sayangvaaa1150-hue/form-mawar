@@ -172,14 +172,17 @@
 
       <div class="flex items-center gap-2 shrink-0">
       <span id="active-employee-label" class="hidden sm:inline text-[11px] font-bold text-blue-800"></span>
+      <button type="button" id="music-toggle" onclick="toggleAppMusic()" class="px-2.5 py-2 rounded-xl border border-blue-200 text-blue-800 text-[11px] font-bold hover:bg-blue-50" aria-label="Matikan backsound">♫ Musik</button>
       <button type="button" onclick="logoutEmployee()" class="px-2.5 py-2 rounded-xl border border-blue-200 text-blue-800 text-[11px] font-bold hover:bg-blue-50">Keluar</button>
-      <button id="header-scan-button" type="button" onclick="openScannerFromAnyTab()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-pastelred hover:bg-pastelredDark active:scale-[0.98] text-white text-xs font-semibold shadow-xs transition cursor-pointer shrink-0">
+      <button type="button" onclick="openScannerFromAnyTab()" data-admin-only class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-pastelred hover:bg-pastelredDark active:scale-[0.98] text-white text-xs font-semibold shadow-xs transition cursor-pointer shrink-0">
         <i data-lucide="scan-barcode" class="w-4 h-4"></i>
         <span>Scan Resi</span>
       </button>
       </div>
     </div>
   </header>
+
+  <audio id="app-backsound" src="backsound-niss-florist.mp3" preload="auto" loop></audio>
 
   <!-- Toast Notifikasi (Pengganti alert) -->
   <div id="toast-box" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md pointer-events-none flex flex-col gap-2"></div>
@@ -320,11 +323,10 @@
             <thead>
               <tr class="border-b border-[#F3DCE4] text-[11px] font-semibold text-inkmuted bg-creamSoft">
                 <th class="py-2.5 px-3 rounded-tl-2xl">Warna</th>
-                <th class="py-2.5 px-3 text-right">Stok Bunga</th>
-                <th class="py-2.5 px-3 text-right">Stok Pita</th>
+                <th class="py-2.5 px-3 text-right">Stok Gabungan (Pita + Bunga)</th>
                 <th class="py-2.5 px-3 text-right">Pita Kirim</th>
-                <th class="py-2.5 px-3 text-right">Saran Restock</th>
-                <th class="py-2.5 px-3 rounded-tr-2xl">Status Stok</th>
+                <th class="py-2.5 px-3 text-right">Saran Order</th>
+                <th class="py-2.5 px-3 rounded-tr-2xl">Keterangan Stok Pita</th>
               </tr>
             </thead>
             <tbody id="dashboard-color-tbody" class="divide-y divide-[#F8EBF0] text-xs sm:text-sm"></tbody>
@@ -344,7 +346,7 @@
           <span id="task-date-label" class="px-3 py-1.5 rounded-xl bg-blue-50 text-blue-800 text-xs font-bold"></span>
         </div>
         <div id="production-task-list" class="space-y-2"></div>
-        <p class="text-[11px] text-inkmuted">Centang tugas setelah jumlah bunga untuk warna tersebut selesai diproduksi. Status centang tersimpan di perangkat ini.</p>
+        <p class="text-[11px] text-inkmuted">Centang tugas setelah jumlah bunga untuk warna tersebut selesai diproduksi. Status centang tersimpan dan tersinkron ke perangkat lain.</p>
       </div>
     </section>
 
@@ -464,19 +466,12 @@
         <form onsubmit="handleProductionSubmit(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
           <div>
             <label for="prod-date" class="block text-xs font-semibold text-inkwarm mb-1">Tanggal Produksi</label>
-            <input type="date" id="prod-date" required onchange="refreshProductionTarget()" class="w-full px-3.5 py-2.5 rounded-2xl bg-creamSoft border border-[#EBC7D4] text-xs sm:text-sm text-inkwarm" />
+            <input type="date" id="prod-date" required class="w-full px-3.5 py-2.5 rounded-2xl bg-creamSoft border border-[#EBC7D4] text-xs sm:text-sm text-inkwarm" />
           </div>
 
           <div>
             <label for="prod-color" class="block text-xs font-semibold text-inkwarm mb-1">Warna Bunga</label>
-            <select id="prod-color" onchange="refreshProductionTarget()" class="w-full px-3.5 py-2.5 rounded-2xl bg-creamSoft border border-[#EBC7D4] text-xs sm:text-sm font-medium text-inkwarm"></select>
-          </div>
-
-          <div>
-            <label class="block text-xs font-semibold text-inkwarm mb-1">Target H-1</label>
-            <div id="prod-target-display" class="w-full px-3.5 py-2.5 rounded-2xl bg-babypink/60 border border-babypinkDeep text-xs sm:text-sm font-bold text-inkwarm">
-              0 tangkai
-            </div>
+            <select id="prod-color" class="w-full px-3.5 py-2.5 rounded-2xl bg-creamSoft border border-[#EBC7D4] text-xs sm:text-sm font-medium text-inkwarm"></select>
           </div>
 
           <div>
@@ -493,21 +488,24 @@
       <div class="soft-card rounded-3xl p-4 sm:p-5 space-y-3">
         <h3 class="font-display font-bold text-base text-inkwarm">Riwayat Produksi Harian</h3>
         <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse min-w-[640px]">
+          <table class="w-full text-left border-collapse min-w-[520px]">
             <thead>
               <tr class="border-b border-[#F3DCE4] text-[11px] font-semibold text-inkmuted bg-creamSoft">
                 <th class="py-2.5 px-3 rounded-tl-2xl">Tanggal</th>
                 <th class="py-2.5 px-3">Pembuat</th>
                 <th class="py-2.5 px-3">Warna Bunga</th>
-                <th class="py-2.5 px-3 text-right">Target H-1</th>
                 <th class="py-2.5 px-3 text-right">Diproduksi</th>
-                <th class="py-2.5 px-3 text-right">Selisih</th>
                 <th class="py-2.5 px-3 text-center rounded-tr-2xl">Aksi</th>
               </tr>
             </thead>
             <tbody id="production-tbody" class="divide-y divide-[#F8EBF0] text-xs sm:text-sm"></tbody>
           </table>
         </div>
+      </div>
+      <div class="soft-card rounded-3xl p-4 sm:p-5 space-y-3">
+        <h3 class="font-display font-bold text-base text-inkwarm">Riwayat Koreksi Produksi</h3>
+        <p class="text-xs text-inkmuted">Setiap perubahan jumlah produksi dicatat beserta nilai sebelum dan sesudahnya.</p>
+        <div class="overflow-x-auto"><table class="w-full text-left border-collapse min-w-[620px] text-xs"><thead><tr class="border-b border-blue-100 bg-blue-50 text-slate-600"><th class="py-2 px-3">Tanggal koreksi</th><th class="py-2 px-3">Tanggal produksi</th><th class="py-2 px-3">Warna</th><th class="py-2 px-3 text-right">Sebelum</th><th class="py-2 px-3 text-right">Sesudah</th><th class="py-2 px-3">Diedit oleh</th></tr></thead><tbody id="production-corrections-tbody" class="divide-y divide-blue-50"></tbody></table></div>
       </div>
     </section>
 
@@ -517,7 +515,7 @@
         <div>
           <h2 class="font-display font-bold text-base sm:text-lg text-inkwarm">Stok Bunga Siap Dijual &amp; Stok Pita (13 Warna)</h2>
           <p class="text-xs text-inkmuted">
-            Isi stok awal sesuai persediaan saat mulai memakai aplikasi. Tentukan juga minimal stok pita dalam roll. Status pita mengacu pada stok tersedia dibandingkan stok minimal: Aman di atas 50%, Waspada di atas 30% sampai 50%, dan Kritis 30% atau kurang.
+            Isi stok awal bunga dan pita sesuai persediaan saat mulai memakai aplikasi. Stok tersedia ditampilkan sebagai gabungan stok bunga dan pita dalam format roll dan tangkai (1 roll = 25 tangkai). Minimal stok dan status stok pita tetap dihitung dengan aturan lama. Status stok pita: Aman jika lebih dari 50%, Waspada jika lebih dari 30% sampai 50%, dan Kritis jika 30% atau kurang dari stok minimal. Saran order dibulatkan ke atas menjadi roll utuh hingga mencapai stok minimal. Sisa tangkai ikut dihitung.
           </p>
         </div>
 
@@ -527,12 +525,11 @@
               <tr class="border-b border-[#F3DCE4] text-[11px] font-semibold text-inkmuted bg-creamSoft">
                 <th class="py-2.5 px-2.5 rounded-tl-2xl">Warna</th>
                 <th class="py-2.5 px-2.5 text-right">Awal Bunga</th>
-                <th class="py-2.5 px-2.5 text-right">Stok Bunga</th>
                 <th class="py-2.5 px-2.5 text-right">Awal Pita</th>
-                <th class="py-2.5 px-2.5 text-right">Stok Pita</th>
+                <th class="py-2.5 px-2.5 text-right">Stok Gabungan (Pita + Bunga)</th>
                 <th class="py-2.5 px-2.5 text-right">Minimal Stok (Roll)</th>
                 <th class="py-2.5 px-2.5 text-right">Pita Kirim</th>
-                <th class="py-2.5 px-2.5 text-right">Saran Restock</th>
+                <th class="py-2.5 px-2.5 text-right">Saran Order</th>
                 <th class="py-2.5 px-2.5 rounded-tr-2xl">Status</th>
               </tr>
             </thead>
@@ -633,11 +630,11 @@
             <p class="text-xs text-inkmuted">Atur parameter harga, HPP, potongan, kapasitas pita, serta Export CSV atau Reset Data.</p>
           </div>
           <div class="flex flex-wrap gap-2">
-            <button type="button" onclick="exportSalesCSV()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-babypink hover:bg-babypinkDeep text-inkwarm text-xs font-bold border border-babypinkDeep transition cursor-pointer">
+            <button type="button" onclick="exportSalesCSV()" data-admin-only class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-babypink hover:bg-babypinkDeep text-inkwarm text-xs font-bold border border-babypinkDeep transition cursor-pointer">
               <i data-lucide="download" class="w-4 h-4 text-pastelredDark"></i>
               <span>Export CSV</span>
             </button>
-            <button type="button" onclick="confirmResetAllData()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-creamSoft hover:bg-pastelred/15 text-pastelredDark text-xs font-bold border border-[#EBC7D4] transition cursor-pointer">
+            <button type="button" onclick="confirmResetAllData()" data-admin-only class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-creamSoft hover:bg-pastelred/15 text-pastelredDark text-xs font-bold border border-[#EBC7D4] transition cursor-pointer">
               <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
               <span>Reset Data</span>
             </button>
@@ -749,7 +746,7 @@
         <span>Dashboard</span>
       </button>
 
-      <button type="button" onclick="switchTab('penjualan')" data-nav="penjualan" class="bottom-nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl text-[10px] sm:text-xs font-semibold text-inkmuted hover:bg-babypink/50 transition cursor-pointer">
+      <button type="button" onclick="switchTab('penjualan')" data-nav="penjualan" data-admin-only class="bottom-nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl text-[10px] sm:text-xs font-semibold text-inkmuted hover:bg-babypink/50 transition cursor-pointer">
         <i data-lucide="shopping-bag" class="w-4 h-4 mb-0.5"></i>
         <span>Penjualan</span>
       </button>
@@ -764,12 +761,12 @@
         <span>Produksi</span>
       </button>
 
-      <button type="button" onclick="switchTab('stok-iklan')" data-nav="stok-iklan" class="bottom-nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl text-[10px] sm:text-xs font-semibold text-inkmuted hover:bg-babypink/50 transition cursor-pointer">
+      <button type="button" onclick="switchTab('stok-iklan')" data-nav="stok-iklan" data-admin-only class="bottom-nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl text-[10px] sm:text-xs font-semibold text-inkmuted hover:bg-babypink/50 transition cursor-pointer">
         <i data-lucide="package" class="w-4 h-4 mb-0.5"></i>
         <span>Stok &amp; Iklan</span>
       </button>
 
-      <button type="button" onclick="switchTab('data-utama')" data-nav="data-utama" class="bottom-nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl text-[10px] sm:text-xs font-semibold text-inkmuted hover:bg-babypink/50 transition cursor-pointer">
+      <button type="button" onclick="switchTab('data-utama')" data-nav="data-utama" data-admin-only class="bottom-nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl text-[10px] sm:text-xs font-semibold text-inkmuted hover:bg-babypink/50 transition cursor-pointer">
         <i data-lucide="sliders-horizontal" class="w-4 h-4 mb-0.5"></i>
         <span>Data Utama</span>
       </button>
@@ -847,6 +844,7 @@
         ads: [],
         salaryPayments: [],
         completedTasks: {},
+        productionCorrections: [],
       };
     }
 
@@ -854,25 +852,6 @@
     state.salaryPayments = Array.isArray(state.salaryPayments) ? state.salaryPayments : [];
     let currentEmployee = localStorage.getItem('niss_florist_current_employee') || '';
     const EMPLOYEES = ['Deva', 'Nisa', 'Warda'];
-    // Hak akses antarmuka: Deva = admin; Nisa/Warda = tugas dan produksi.
-    // Catatan: pengamanan sebenarnya tetap wajib diterapkan di Firestore Rules.
-    function isAdmin() { return currentEmployee === 'Deva'; }
-    function isProductionStaff() { return ['Deva', 'Nisa', 'Warda'].includes(currentEmployee); }
-    function requireAdmin(action = 'mengubah data') {
-      if (isAdmin()) return true;
-      showToast(`Akses ditolak. Hanya Deva yang boleh ${action}.`, 'error');
-      return false;
-    }
-    function applyRoleAccess() {
-      const allowed = isAdmin()
-        ? ['dashboard', 'penjualan', 'tugas', 'produksi', 'stok-iklan', 'data-utama']
-        : ['tugas', 'produksi'];
-      document.querySelectorAll('.bottom-nav-btn').forEach(btn => {
-        btn.style.display = allowed.includes(btn.dataset.nav) ? '' : 'none';
-      });
-      const scannerButton = document.getElementById('header-scan-button');
-      if (scannerButton) scannerButton.style.display = isAdmin() ? '' : 'none';
-    }
     let deferredInstallPrompt = null;
     let activeConfirmCallback = null;
     let scannerStream = null;
@@ -897,6 +876,7 @@
           ads: Array.isArray(parsed.ads) ? parsed.ads : [],
           salaryPayments: Array.isArray(parsed.salaryPayments) ? parsed.salaryPayments : [],
           completedTasks: parsed.completedTasks && typeof parsed.completedTasks === 'object' ? parsed.completedTasks : {},
+          productionCorrections: Array.isArray(parsed.productionCorrections) ? parsed.productionCorrections : [],
         };
       } catch (err) {
         return createEmptyState();
@@ -912,6 +892,25 @@
       }
     }
 
+    // Semua karyawan memiliki akses yang sama, seperti aplikasi sebelumnya.
+    // Nama karyawan tetap dicatat pada data produksi untuk perhitungan upah.
+    function isAdmin() { return true; }
+    function requireAdmin(action = 'melakukan tindakan ini') { return true; }
+    function applyRolePermissions() {
+      const admin = isAdmin();
+      document.querySelectorAll('[data-admin-only]').forEach(el => el.classList.toggle('hidden', !admin));
+      ['penjualan', 'stok-iklan', 'data-utama'].forEach(tab => {
+        const nav = document.querySelector(`[data-nav="${tab}"]`);
+        const view = document.getElementById(`view-${tab}`);
+        if (nav) nav.classList.toggle('hidden', !admin);
+        if (view && !admin) view.classList.add('hidden');
+      });
+      const scannerButton = document.querySelector('header button[onclick="openScannerFromAnyTab()"]');
+      if (scannerButton) scannerButton.classList.toggle('hidden', !admin);
+      const navGrid = document.querySelector('nav[aria-label="Navigasi utama"] > div');
+      if (navGrid) navGrid.classList.toggle('grid-cols-6', admin), navGrid.classList.toggle('grid-cols-3', !admin);
+    }
+
     function loginEmployee(name) {
       if (!EMPLOYEES.includes(name)) { showToast('Nama karyawan tidak terdaftar.', 'error'); return; }
       currentEmployee = name;
@@ -921,9 +920,7 @@
       const label = document.getElementById('active-employee-label');
       label.textContent = 'Login: ' + name;
       label.classList.remove('hidden');
-      applyRoleAccess();
       renderAll();
-      switchTab(isAdmin() ? 'dashboard' : 'tugas');
     }
 
     function logoutEmployee() {
@@ -932,9 +929,7 @@
       document.body.classList.add('auth-locked');
       document.getElementById('login-screen').classList.remove('hidden');
       document.getElementById('active-employee-label').classList.add('hidden');
-      document.querySelectorAll('.bottom-nav-btn').forEach(btn => btn.style.display = '');
-      const scannerButton = document.getElementById('header-scan-button');
-      if (scannerButton) scannerButton.style.display = '';
+      applyRolePermissions();
     }
 
     // Jembatan untuk autentikasi dan sinkronisasi Firebase.
@@ -946,21 +941,26 @@
       const label = document.getElementById('active-employee-label');
       label.textContent = 'Login: ' + name;
       label.classList.remove('hidden');
-      applyRoleAccess();
-      renderAll();
-      switchTab(name === 'Deva' ? 'dashboard' : 'tugas');
+      applyRolePermissions();
+      switchTab('dashboard');
     };
     window.applyRemoteAppState = function(remoteState) {
       if (!remoteState || typeof remoteState !== 'object') return;
       localStorage.setItem(STORAGE_KEY, JSON.stringify(remoteState));
       state = loadState();
+      applyRolePermissions();
       renderAll();
     };
+
+    function getEffectiveProductionQty(item) {
+      const correction = (state.productionCorrections || []).find(x => x.productionId === item.id);
+      return correction ? (Number(correction.newQty) || 0) : (Number(item.qty) || 0);
+    }
 
     function employeeEarnings() {
       const earned = Object.fromEntries(EMPLOYEES.map(n => [n, 0]));
       state.production.forEach(p => {
-        if (EMPLOYEES.includes(p.employee)) earned[p.employee] += (Number(p.qty) || 0) * (Number(state.settings.baseWage) || 0);
+        if (EMPLOYEES.includes(p.employee)) earned[p.employee] += getEffectiveProductionQty(p) * (Number(state.settings.baseWage) || 0);
       });
       // Upah tambahan glitter dibayarkan kepada Deva hanya setelah item glitter tercatat terjual.
       const glitterSold = state.sales.filter(row => row.variant === 'Glitter').reduce((sum, row) => sum + (Number(row.qty) || 0), 0);
@@ -971,7 +971,7 @@
     }
 
     function markEmployeePaid(name) {
-      if (!requireAdmin('mengelola pembayaran gaji')) return;
+      if (!requireAdmin('menandai pembayaran gaji')) return;
       const row = employeeEarnings().find(x => x.name === name);
       if (!row || row.due <= 0) { showToast('Tidak ada gaji yang perlu dibayarkan.'); return; }
       state.salaryPayments = state.salaryPayments || [];
@@ -985,7 +985,7 @@
       host.innerHTML = employeeEarnings().map(x => `
         <div class="rounded-xl border border-blue-100 bg-blue-50/70 px-3 py-2 flex items-center justify-between gap-2">
           <div><p class="text-[11px] font-bold text-slate-700">${x.name}</p><p class="text-sm font-extrabold text-blue-800">${formatIDR(x.due)}</p><p class="text-[9px] ${x.due > 0 ? 'text-amber-700' : 'text-emerald-700'}">${x.due > 0 ? 'Belum dibayar' : 'Sudah dibayar'}</p></div>
-          <button type="button" onclick="markEmployeePaid('${x.name}')" ${x.due <= 0 ? 'disabled' : ''} class="px-2.5 py-1.5 rounded-lg text-[10px] font-bold ${x.due > 0 ? 'bg-blue-700 text-white hover:bg-blue-800' : 'bg-slate-200 text-slate-400 cursor-not-allowed'}">Dibayar</button>
+          ${isAdmin() ? `<button type="button" onclick="markEmployeePaid('${x.name}')" ${x.due <= 0 ? 'disabled' : ''} class="px-2.5 py-1.5 rounded-lg text-[10px] font-bold ${x.due > 0 ? 'bg-blue-700 text-white hover:bg-blue-800' : 'bg-slate-200 text-slate-400 cursor-not-allowed'}">Dibayar</button>` : ''}
         </div>`).join('');
     }
 
@@ -1075,11 +1075,7 @@
     }
 
     function switchTab(tabId) {
-      const staffAllowed = ['tugas', 'produksi'];
-      if (!isAdmin() && !staffAllowed.includes(tabId)) {
-        showToast('Menu ini hanya dapat dibuka oleh Deva.', 'error');
-        tabId = 'tugas';
-      }
+      if (!isAdmin() && ['penjualan', 'stok-iklan', 'data-utama'].includes(tabId)) { showToast('Menu ini hanya dapat diakses Deva.', 'error'); return; }
       document.querySelectorAll('.tab-view').forEach(sec => sec.classList.add('hidden'));
       document.getElementById('view-' + tabId)?.classList.remove('hidden');
 
@@ -1197,7 +1193,7 @@
         const initFlower = Number(state.initFlowerStock[c.name]) || 0;
         const produced = state.production
           .filter(p => p.color === c.name)
-          .reduce((sum, p) => sum + (Number(p.qty) || 0), 0);
+          .reduce((sum, p) => sum + getEffectiveProductionQty(p), 0);
         const sold = state.sales
           .filter(sl => sl.color === c.name)
           .reduce((sum, sl) => sum + (Number(sl.qty) || 0), 0);
@@ -1215,14 +1211,17 @@
         const ribbonStock = initRibbon + receivedRibbon - produced;
         const minRibbonRolls = Math.max(0, Math.floor(Number(state.minRibbonStock?.[c.name]) || 0));
         const minRibbonStems = minRibbonRolls * perRoll;
-        const stockRatio = minRibbonStems > 0 ? Math.max(0, ribbonStock) / minRibbonStems : 1;
-        let ribbonStatus = 'Aman';
-        if (minRibbonStems > 0 && stockRatio <= 0.30) ribbonStatus = 'Kritis';
-        else if (minRibbonStems > 0 && stockRatio <= 0.50) ribbonStatus = 'Waspada';
-        const lowRibbonStock = ribbonStatus !== 'Aman';
-        const minRestockRolls = minRibbonStems > 0
-          ? Math.max(0, Math.ceil((minRibbonStems - Math.max(0, ribbonStock) - shippingRibbon) / perRoll))
-          : 0;
+        const availableRibbonStems = Math.max(0, ribbonStock);
+        const ribbonStockPercent = minRibbonStems > 0 ? (availableRibbonStems / minRibbonStems) * 100 : 100;
+        const ribbonStatus = minRibbonStems === 0 || ribbonStockPercent > 50 ? 'Aman' : (ribbonStockPercent > 30 ? 'Waspada' : 'Kritis');
+        const ribbonBadgeClass = ribbonStatus === 'Aman'
+          ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+          : ribbonStatus === 'Waspada'
+            ? 'bg-amber-100 text-amber-800 border-amber-200'
+            : 'bg-pastelred/20 text-pastelredDark border-pastelred/40';
+        const lowRibbonStock = minRibbonStems > 0 && ribbonStockPercent <= 50;
+        // Saran order menuju stok minimal; kekurangan tangkai dikonversi ke roll utuh dengan pembulatan ke atas.
+        const minRestockRolls = minRibbonStems > 0 ? Math.ceil(Math.max(0, minRibbonStems - availableRibbonStems) / perRoll) : 0;
 
         const dailyRate = sold / histDays;
         const projectedNeed = Math.ceil(dailyRate * shipDays);
@@ -1241,8 +1240,9 @@
           shippingRibbon,
           minRibbonRolls,
           minRibbonStems,
-          stockRatio,
+          ribbonStockPercent,
           ribbonStatus,
+          ribbonBadgeClass,
           lowRibbonStock,
           minRestockRolls,
           projectedNeed,
@@ -1257,13 +1257,13 @@
         freeCapacity = Math.max(0, freeCapacity - restockStems);
         const restockRolls = Math.ceil(restockStems / perRoll);
 
-        let status = c.ribbonStatus;
+        let status = 'Aman';
         let badgeClass = 'bg-emerald-100 text-emerald-800 border-emerald-200';
 
-        if (c.ribbonStatus === 'Kritis' || c.ribbonStock < 0 || c.flowerStock < 0 || (c.projectedNeed > 0 && c.flowerStock <= 0)) {
-          status = 'Kritis';
+        if (c.flowerStock < 0 || c.ribbonStock < 0 || (c.projectedNeed > 0 && c.flowerStock <= 0)) {
+          status = 'KRITIS';
           badgeClass = 'bg-pastelred/20 text-pastelredDark border-pastelred/40';
-        } else if (c.ribbonStatus === 'Waspada' || (c.projectedNeed > 0 && c.flowerStock < c.projectedNeed)) {
+        } else if (c.lowRibbonStock || restockStems > 0 || (c.projectedNeed > 0 && c.flowerStock < c.projectedNeed)) {
           status = 'Waspada';
           badgeClass = 'bg-amber-100 text-amber-800 border-amber-200';
         }
@@ -1321,9 +1321,8 @@
         { num: '4', title: 'Total Bunga Terjual', val: `${formatNumber(metrics.totalSoldStems)} tangkai`, icon: 'flower-2', tone: 'bg-pastelred/20 text-pastelredDark', highlight: true },
         { num: '5', title: 'Total Biaya Iklan', val: formatIDR(metrics.totalAds), icon: 'megaphone', tone: 'bg-creamSoft text-inkwarm' },
         { num: '6', title: 'Perkiraan Keuntungan Bersih', val: formatIDR(metrics.netProfit), icon: 'trending-up', tone: metrics.netProfit >= 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-pastelred/20 text-pastelredDark', highlight: true },
-        { num: '7', title: 'Total Stok Bunga Siap Dijual', val: `${formatNumber(metrics.totalFlowerStock)} tangkai`, icon: 'sparkles', tone: 'bg-babypink text-pastelredDark' },
-        { num: '8', title: 'Total Stok Pita Tersedia', val: `${formatNumber(metrics.totalAvailableRibbon)} tangkai`, icon: 'layers', tone: 'bg-creamSoft text-inkwarm' },
-        { num: '9', title: 'Total Stok Pita dalam Pengiriman', val: `${formatNumber(metrics.totalShippingRibbon)} tangkai`, icon: 'truck', tone: 'bg-babypink/70 text-inkwarm' },
+        { num: '7', title: 'Total Stok Gabungan Bunga + Pita', val: formatRibbonStock(metrics.totalFlowerStock + metrics.totalAvailableRibbon), icon: 'layers', tone: 'bg-babypink text-pastelredDark' },
+        { num: '8', title: 'Total Stok Pita dalam Pengiriman', val: `${formatNumber(metrics.totalShippingRibbon)} tangkai`, icon: 'truck', tone: 'bg-babypink/70 text-inkwarm' },
       ];
 
       document.getElementById('kpi-cards-grid').innerHTML = kpis.map(k => `
@@ -1344,12 +1343,11 @@
             <span class="w-3.5 h-3.5 rounded-full border border-inkwarm/20 shrink-0" style="background:${c.swatch}"></span>
             <span>${c.name}</span>
           </td>
-          <td class="py-2.5 px-3 text-right font-bold ${c.flowerStock < 0 ? 'text-pastelredDark' : 'text-inkwarm'}">${formatNumber(c.flowerStock)}</td>
-          <td class="py-2.5 px-3 text-right font-semibold text-inkwarm">${formatRibbonStock(c.ribbonStock)}</td>
+          <td class="py-2.5 px-3 text-right font-extrabold text-inkwarm">${formatRibbonStock(c.flowerStock + c.ribbonStock)}</td>
           <td class="py-2.5 px-3 text-right text-inkmuted">${formatRibbonStock(c.shippingRibbon)}</td>
-          <td class="py-2.5 px-3 text-right font-semibold text-inkwarm">${c.restockRolls > 0 ? `${c.restockRolls} roll (${c.restockStems})` : '0'}</td>
+          <td class="py-2.5 px-3 text-right font-semibold text-inkwarm">${c.minRestockRolls > 0 ? `${c.minRestockRolls} roll` : '0 roll'}</td>
           <td class="py-2.5 px-3">
-            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${c.badgeClass}">${c.status}</span>
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${c.ribbonBadgeClass}">${c.ribbonStatus}</span>
           </td>
         </tr>
       `).join('');
@@ -1483,8 +1481,8 @@
     }
 
     function handleOrderSubmit(e) {
-      e.preventDefault();
       if (!requireAdmin('mengelola penjualan')) return;
+      e.preventDefault();
       const orderDate = document.getElementById('order-date').value;
       const orderId = document.getElementById('order-id').value.trim();
       const shipDate = document.getElementById('order-ship-date').value;
@@ -1535,7 +1533,7 @@
     }
 
     function deleteSaleItem(id) {
-      if (!requireAdmin('menghapus penjualan')) return;
+      if (!requireAdmin('menghapus transaksi penjualan')) return;
       openConfirmModal('Hapus Transaksi', 'Hapus baris transaksi penjualan ini?', () => {
         state.sales = state.sales.filter(s => s.id !== id);
         saveState();
@@ -1724,15 +1722,11 @@
     }
 
     function toggleProductionTask(color) {
-      if (!isProductionStaff()) { showToast('Silakan login terlebih dahulu.', 'error'); return; }
       const taskDate = todayISO();
       const key = `${taskDate}|${color}`;
       state.completedTasks = state.completedTasks || {};
       state.completedTasks[key] = !state.completedTasks[key];
       saveState();
-      if (typeof window.saveProductionTaskToCloud === 'function') {
-        window.saveProductionTaskToCloud(taskDate, color, state.completedTasks[key]);
-      }
       renderTasksSection();
       showToast(state.completedTasks[key] ? `Tugas ${color} ditandai selesai.` : `Tugas ${color} dibuka kembali.`);
     }
@@ -1761,94 +1755,90 @@
     }
 
     // ==================== PRODUKSI ====================
-    function computePrevDayTarget(dateStr, color) {
-      const prevDate = yesterdayISO(dateStr);
-      return state.sales
-        .filter(s => s.orderDate === prevDate && s.color === color)
-        .reduce((sum, s) => sum + (Number(s.qty) || 0), 0);
-    }
-
-    function refreshProductionTarget() {
-      const dateStr = document.getElementById('prod-date').value;
-      const color = document.getElementById('prod-color').value;
-      const target = computePrevDayTarget(dateStr, color);
-      document.getElementById('prod-target-display').textContent = `${formatNumber(target)} tangkai`;
-    }
-
     function handleProductionSubmit(e) {
       e.preventDefault();
       const date = document.getElementById('prod-date').value;
       const color = document.getElementById('prod-color').value;
       const qty = Number(document.getElementById('prod-qty').value) || 0;
-      const target = computePrevDayTarget(date, color);
-
-      if (!isProductionStaff()) { showToast('Silakan login sebagai karyawan terlebih dahulu.', 'error'); return; }
+      if (!EMPLOYEES.includes(currentEmployee)) { showToast('Silakan login sebagai karyawan terlebih dahulu.', 'error'); return; }
       if (qty <= 0) { showToast('Jumlah produksi harus lebih dari 0.', 'error'); return; }
       const ribbonAvailable = calculateMetrics().colorSummary.find(c => c.name === color)?.ribbonStock || 0;
       if (qty > ribbonAvailable) { showToast(`Stok pita ${color} tidak cukup. Tersedia ${formatNumber(ribbonAvailable)} tangkai, dibutuhkan ${formatNumber(qty)} tangkai.`, 'error'); return; }
 
-      const productionRecord = {
+      state.production.unshift({
         id: 'prod-' + Date.now(),
         date,
         color,
-        target,
         qty,
         employee: currentEmployee,
-      };
-      state.production.unshift(productionRecord);
+      });
       saveState();
-      if (typeof window.saveProductionRecordToCloud === 'function') {
-        window.saveProductionRecordToCloud(productionRecord);
-      }
       document.getElementById('prod-qty').value = '';
       renderAll();
       showToast(`Produksi ${color} (${qty} tangkai) tersimpan.`);
     }
 
-    function deleteProductionItem(id) {
-      if (!requireAdmin('menghapus riwayat produksi')) return;
-      state.production = state.production.filter(p => p.id !== id);
-      saveState();
-      if (typeof window.deleteProductionRecordFromCloud === 'function') {
-        window.deleteProductionRecordFromCloud(id);
+    function editProductionItem(id) {
+      const item = state.production.find(p => p.id === id);
+      if (!item) return;
+      const oldQty = getEffectiveProductionQty(item);
+      const input = prompt(`Ubah jumlah produksi ${item.color} (${item.date}) dalam tangkai:`, String(oldQty));
+      if (input === null) return;
+      const newQty = Number(input);
+      if (!Number.isInteger(newQty) || newQty <= 0) { showToast('Jumlah produksi harus berupa angka bulat lebih dari 0.', 'error'); return; }
+      const delta = newQty - oldQty;
+      if (delta > 0) {
+        const available = calculateMetrics().colorSummary.find(c => c.name === item.color)?.ribbonStock || 0;
+        if (delta > available) { showToast(`Stok pita ${item.color} tidak cukup untuk koreksi. Tersedia ${formatNumber(available)} tangkai, tambahan dibutuhkan ${formatNumber(delta)} tangkai.`, 'error'); return; }
       }
-      renderAll();
-      showToast('Catatan produksi dihapus.');
+      state.productionCorrections = Array.isArray(state.productionCorrections) ? state.productionCorrections : [];
+      state.productionCorrections.unshift({ id: 'corr-' + Date.now(), productionId: id, date: todayISO(), productionDate: item.date, color: item.color, oldQty, newQty, editedBy: currentEmployee, timestamp: new Date().toISOString() });
+      saveState(); renderAll();
+      showToast(`Produksi ${item.color} dikoreksi dari ${oldQty} menjadi ${newQty} tangkai.`);
+    }
+
+    function deleteProductionItem(id) {
+      if (!requireAdmin('menghapus catatan produksi')) return;
+      openConfirmModal('Hapus Catatan Produksi', 'Catatan produksi ini akan dihapus. Lanjutkan?', () => {
+        state.production = state.production.filter(p => p.id !== id);
+        state.productionCorrections = (state.productionCorrections || []).filter(x => x.productionId !== id);
+        saveState(); renderAll(); showToast('Catatan produksi dihapus oleh Deva.');
+      });
     }
 
     function renderProductionSection() {
-      refreshProductionTarget();
       const tbody = document.getElementById('production-tbody');
       if (state.production.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" class="py-7 text-center text-inkmuted">Belum ada riwayat produksi harian.</td></tr>`;
-        return;
+        tbody.innerHTML = `<tr><td colspan="5" class="py-7 text-center text-inkmuted">Belum ada riwayat produksi harian.</td></tr>`;
+      } else {
+        tbody.innerHTML = state.production.map(p => {
+          const effectiveQty = getEffectiveProductionQty(p);
+          return `
+            <tr class="hover:bg-babypink/20 transition">
+              <td class="py-2.5 px-3">${p.date}</td>
+              <td class="py-2.5 px-3 font-semibold text-blue-800">${p.employee || 'Data lama'}</td>
+              <td class="py-2.5 px-3 font-bold text-inkwarm">${p.color}</td>
+              <td class="py-2.5 px-3 text-right font-bold text-inkwarm">${formatNumber(effectiveQty)}</td>
+              <td class="py-2.5 px-3 text-center whitespace-nowrap">
+                <button type="button" onclick="editProductionItem('${p.id}')" aria-label="Edit produksi" class="p-1.5 rounded-xl text-blue-700 hover:bg-blue-50 transition cursor-pointer"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                ${isAdmin() ? `<button type="button" onclick="deleteProductionItem('${p.id}')" aria-label="Hapus produksi" class="p-1.5 rounded-xl text-pastelredDark hover:bg-babypink transition cursor-pointer"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ''}
+              </td>
+            </tr>`;
+        }).join('');
       }
-
-      tbody.innerHTML = state.production.map(p => {
-        const diff = (Number(p.qty) || 0) - (Number(p.target) || 0);
-        return `
-          <tr class="hover:bg-babypink/20 transition">
-            <td class="py-2.5 px-3">${p.date}</td>
-            <td class="py-2.5 px-3 font-semibold text-blue-800">${p.employee || 'Data lama'}</td>
-            <td class="py-2.5 px-3 font-bold text-inkwarm">${p.color}</td>
-            <td class="py-2.5 px-3 text-right">${formatNumber(p.target)}</td>
-            <td class="py-2.5 px-3 text-right font-bold text-inkwarm">${formatNumber(p.qty)}</td>
-            <td class="py-2.5 px-3 text-right font-bold ${diff >= 0 ? 'text-emerald-700' : 'text-pastelredDark'}">
-              ${diff >= 0 ? '+' + formatNumber(diff) : formatNumber(diff)}
-            </td>
-            <td class="py-2.5 px-3 text-center">
-              ${isAdmin() ? `<button type="button" onclick="deleteProductionItem('${p.id}')" aria-label="Hapus produksi" class="p-1.5 rounded-xl text-pastelredDark hover:bg-babypink transition cursor-pointer"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : '<span class="text-slate-300">—</span>'}
-            </td>
-          </tr>
-        `;
-      }).join('');
+      const historyBody = document.getElementById('production-corrections-tbody');
+      if (historyBody) {
+        const corrections = Array.isArray(state.productionCorrections) ? state.productionCorrections : [];
+        historyBody.innerHTML = corrections.length ? corrections.map(x => `
+          <tr><td class="py-2 px-3">${x.date || '-'}</td><td class="py-2 px-3">${x.productionDate || '-'}</td><td class="py-2 px-3">${x.color || '-'}</td><td class="py-2 px-3 text-right">${formatNumber(x.oldQty)}</td><td class="py-2 px-3 text-right font-bold">${formatNumber(x.newQty)}</td><td class="py-2 px-3">${x.editedBy || '-'}</td></tr>
+        `).join('') : `<tr><td colspan="6" class="py-5 text-center text-inkmuted">Belum ada riwayat koreksi produksi.</td></tr>`;
+      }
     }
 
     // ==================== STOK, CHECKOUT PITA & IKLAN ====================
     function updateInitialStock(kind, colorName, val) {
       if (!requireAdmin('mengubah stok awal')) return;
-      const num = Math.floor(Number(val) || 0);
-      if (num < 0) { showToast('Stok tidak boleh kurang dari 0.', 'error'); renderAll(); return; }
+      const num = Number(val) || 0;
       if (kind === 'flower') {
         state.initFlowerStock[colorName] = num;
       } else {
@@ -1860,7 +1850,7 @@
     }
 
     function updateMinimumRibbonStock(colorName, val) {
-      if (!requireAdmin('mengubah stok minimal')) return;
+      if (!requireAdmin('mengubah stok minimal pita')) return;
       const num = Math.max(0, Math.floor(Number(val) || 0));
       state.minRibbonStock = state.minRibbonStock || createEmptyColorMap();
       state.minRibbonStock[colorName] = num;
@@ -1879,16 +1869,15 @@
           <td class="py-2.5 px-2.5 text-right">
             <input type="number" value="${c.initFlower}" onchange="updateInitialStock('flower', '${c.name}', this.value)" aria-label="Stok awal bunga ${c.name}" class="w-20 px-2 py-1 rounded-xl bg-creamSoft border border-[#EBC7D4] text-right font-semibold text-inkwarm" />
           </td>
-          <td class="py-2.5 px-2.5 text-right font-extrabold ${c.flowerStock < 0 ? 'text-pastelredDark' : 'text-inkwarm'}">${formatNumber(c.flowerStock)}</td>
           <td class="py-2.5 px-2.5 text-right">
             <input type="number" value="${c.initRibbon}" onchange="updateInitialStock('ribbon', '${c.name}', this.value)" aria-label="Stok awal pita ${c.name}" class="w-20 px-2 py-1 rounded-xl bg-creamSoft border border-[#EBC7D4] text-right font-semibold text-inkwarm" />
           </td>
-          <td class="py-2.5 px-2.5 text-right font-bold ${c.lowRibbonStock ? 'text-amber-700' : 'text-inkwarm'}">${formatRibbonStock(c.ribbonStock)}</td>
+          <td class="py-2.5 px-2.5 text-right font-extrabold ${c.flowerStock < 0 || c.ribbonStock < 0 ? 'text-pastelredDark' : 'text-inkwarm'}">${formatRibbonStock(c.flowerStock + c.ribbonStock)}</td>
           <td class="py-2.5 px-2.5 text-right"><input type="number" min="0" step="1" value="${c.minRibbonRolls}" onchange="updateMinimumRibbonStock('${c.name}', this.value)" aria-label="Minimal stok pita ${c.name} dalam roll" class="w-20 px-2 py-1 rounded-xl bg-blue-50 border border-blue-200 text-right font-semibold text-slate-800" /></td>
           <td class="py-2.5 px-2.5 text-right text-inkmuted">${formatRibbonStock(c.shippingRibbon)}</td>
-          <td class="py-2.5 px-2.5 text-right font-semibold ${c.lowRibbonStock ? 'text-amber-700' : 'text-inkwarm'}">${c.lowRibbonStock ? (c.minRestockRolls > 0 ? `${c.minRestockRolls} roll` : 'Cek kiriman') : 'Belum perlu'}</td>
+          <td class="py-2.5 px-2.5 text-right font-semibold ${c.lowRibbonStock ? 'text-amber-700' : 'text-inkwarm'}">${c.minRestockRolls > 0 ? `${c.minRestockRolls} roll` : '0 roll'}</td>
           <td class="py-2.5 px-2.5">
-            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${c.badgeClass}">${c.status}</span>
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${c.ribbonBadgeClass}">${c.ribbonStatus}</span><div class="text-[10px] text-inkmuted mt-1">${c.minRibbonRolls > 0 ? c.ribbonStockPercent.toFixed(1).replace(".", ",") + "%" : "Minimal belum diatur"}</div>
           </td>
         </tr>
       `).join('');
@@ -1942,8 +1931,8 @@
     }
 
     function handleCheckoutSubmit(e) {
-      e.preventDefault();
       if (!requireAdmin('mencatat checkout pita')) return;
+      e.preventDefault();
       const date = document.getElementById('co-date').value;
       const color = document.getElementById('co-color').value;
       const code = document.getElementById('co-code').value.trim();
@@ -1970,7 +1959,7 @@
     }
 
     function markRibbonReceived(id) {
-      if (!requireAdmin('mencatat penerimaan pita')) return;
+      if (!requireAdmin('mengubah status penerimaan pita')) return;
       const target = state.ribbonCheckouts.find(c => c.id === id);
       if (!target) return;
       target.status = 'Sudah Diterima';
@@ -1988,8 +1977,8 @@
     }
 
     function handleAdSubmit(e) {
+      if (!requireAdmin('mencatat biaya iklan')) return;
       e.preventDefault();
-      if (!requireAdmin('mengelola biaya iklan')) return;
       const date = document.getElementById('ad-date').value;
       const amount = Number(document.getElementById('ad-amount').value) || 0;
 
@@ -2039,8 +2028,8 @@
     }
 
     function handleSettingsSubmit(e) {
+      if (!requireAdmin('mengubah pengaturan usaha')) return;
       e.preventDefault();
-      if (!requireAdmin('mengubah pengaturan')) return;
       state.settings = {
         maxRolls: Math.max(1, Number(document.getElementById('cfg-max-rolls').value) || 50),
         ribbonPerRoll: Math.max(1, Number(document.getElementById('cfg-per-roll').value) || 25),
@@ -2111,7 +2100,7 @@
     }
 
     function confirmResetAllData() {
-      if (!requireAdmin('mereset seluruh data')) return;
+      if (!requireAdmin('mereset data')) return;
       openConfirmModal(
         'Reset Semua Transaksi & Stok',
         'Seluruh transaksi penjualan, produksi, stok awal bunga & pita, checkout pita, dan iklan akan dikosongkan ke 0 / []. Lanjutkan?',
@@ -2198,6 +2187,44 @@
       document.getElementById('pwa-install-banner').classList.add('hidden');
     }
 
+    // ==================== BACKSOUND APLIKASI ====================
+    let appMusicStarted = false;
+    async function startAppMusic() {
+      const audio = document.getElementById('app-backsound');
+      if (!audio) return;
+      audio.volume = 0.16;
+      const savedMuted = localStorage.getItem('niss_florist_music_muted') === 'true';
+      audio.muted = savedMuted;
+      try {
+        await audio.play();
+        appMusicStarted = true;
+        updateMusicButton();
+      } catch (e) {
+        updateMusicButton('Klik Musik');
+      }
+    }
+    function updateMusicButton(label) {
+      const btn = document.getElementById('music-toggle');
+      const audio = document.getElementById('app-backsound');
+      if (!btn || !audio) return;
+      btn.textContent = label || (audio.muted ? '♫ Musik Mati' : '♫ Musik Nyala');
+      btn.setAttribute('aria-label', audio.muted ? 'Nyalakan backsound' : 'Matikan backsound');
+    }
+    async function toggleAppMusic() {
+      const audio = document.getElementById('app-backsound');
+      if (!audio) return;
+      if (audio.paused) {
+        audio.muted = false;
+        try { await audio.play(); appMusicStarted = true; localStorage.setItem('niss_florist_music_muted', 'false'); }
+        catch (e) { showToast('Musik belum dapat diputar. Pastikan file backsound-niss-florist.mp3 ikut diunggah.', 'error'); }
+      } else {
+        audio.muted = !audio.muted;
+        localStorage.setItem('niss_florist_music_muted', String(audio.muted));
+      }
+      updateMusicButton();
+    }
+    window.toggleAppMusic = toggleAppMusic;
+
     // ==================== INISIALISASI ====================
     window.addEventListener('DOMContentLoaded', () => {
       const today = todayISO();
@@ -2213,6 +2240,10 @@
 
       addOrderItemRow('Baby Pink', 'Glitter', '');
       setupPWA();
+      applyRolePermissions();
+      startAppMusic();
+      document.addEventListener('pointerdown', () => { if (!appMusicStarted) startAppMusic(); }, { once: true });
+      document.addEventListener('keydown', () => { if (!appMusicStarted) startAppMusic(); }, { once: true });
       renderAll();
     });
   </script>
@@ -2220,7 +2251,7 @@
   <script type="module">
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
     import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
-    import { getFirestore, doc, runTransaction, onSnapshot, setDoc, deleteDoc, collection, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+    import { getFirestore, doc, getDoc, runTransaction, onSnapshot, setDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 
     const firebaseConfig = {
       apiKey: 'AIzaSyAjzjPpZpbF-48XQthCyHWe8zK_yH73gp8',
@@ -2235,39 +2266,16 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
     const sharedStateRef = doc(db, 'appData', 'main');
-    const productionCollection = collection(db, 'employeeProduction');
-    const taskCollection = collection(db, 'productionTasks');
     const employeeEmails = {
       Deva: 'deva@nissflorist.app',
       Nisa: 'nisa@nissflorist.app',
       Warda: 'warda@nissflorist.app'
     };
-    const adminEmail = 'deva@nissflorist.app';
     let stopListening = null;
-    let stopProductionListening = null;
-    let stopTaskListening = null;
     let cloudReady = false;
     let saveTimer = null;
     let lastRemoteJson = '';
-    let latestSharedState = null;
-    let remoteProductionRecords = [];
-    let remoteTaskMap = {};
 
-    function publishCombinedState() {
-      if (!latestSharedState) return;
-      const productionById = new Map();
-      (Array.isArray(latestSharedState.production) ? latestSharedState.production : []).forEach(item => productionById.set(item.id, item));
-      remoteProductionRecords.forEach(item => productionById.set(item.id, item));
-      const completedTasks = {
-        ...(latestSharedState.completedTasks && typeof latestSharedState.completedTasks === 'object' ? latestSharedState.completedTasks : {}),
-        ...remoteTaskMap
-      };
-      window.applyRemoteAppState({
-        ...latestSharedState,
-        production: Array.from(productionById.values()).sort((a, b) => String(b.date || '').localeCompare(String(a.date || ''))),
-        completedTasks
-      });
-    }
     function showLoginError(message) {
       const el = document.getElementById('login-error');
       if (!el) return;
@@ -2310,9 +2318,8 @@
       catch (error) { showToast('Gagal keluar. Periksa koneksi internet.', 'error'); }
     };
 
-    // Dokumen utama hanya boleh ditulis akun Deva. Akun staf memakai koleksi khusus.
     window.queueCloudSave = function(appState) {
-      if (!cloudReady || !auth.currentUser || auth.currentUser.email !== adminEmail) return;
+      if (!cloudReady || !auth.currentUser) return;
       clearTimeout(saveTimer);
       saveTimer = setTimeout(async () => {
         try {
@@ -2323,56 +2330,14 @@
           showToast('Data berhasil disinkronkan ke semua perangkat.');
         } catch (error) {
           console.error('Firestore save failed:', error);
-          showToast('Gagal menyinkronkan data. Periksa koneksi dan Firestore Rules.', 'error');
+          showToast('Data tersimpan di HP ini, tetapi gagal disinkronkan. Periksa internet.', 'error');
         }
       }, 650);
-    };
-
-    window.saveProductionRecordToCloud = async function(record) {
-      const user = auth.currentUser;
-      if (!user || !record || !record.id) return;
-      if (user.email !== employeeEmails[record.employee]) {
-        showToast('Identitas karyawan tidak cocok. Produksi tidak dikirim.', 'error');
-        return;
-      }
-      const cloudRecord = { ...record, employeeEmail: user.email };
-      try {
-        await setDoc(doc(db, 'employeeProduction', String(record.id)), cloudRecord);
-        showToast('Produksi berhasil disinkronkan.');
-      } catch (error) {
-        console.error('Production sync failed:', error);
-        showToast('Produksi tersimpan di perangkat ini, tetapi gagal disinkronkan.', 'error');
-      }
-    };
-
-    window.deleteProductionRecordFromCloud = async function(id) {
-      if (!auth.currentUser || auth.currentUser.email !== adminEmail) return;
-      try { await deleteDoc(doc(db, 'employeeProduction', String(id))); }
-      catch (error) { console.error('Production delete failed:', error); showToast('Gagal menghapus salinan produksi di cloud.', 'error'); }
-    };
-
-    window.saveProductionTaskToCloud = async function(taskDate, color, completed) {
-      const user = auth.currentUser;
-      if (!user) return;
-      const taskId = encodeURIComponent(`${taskDate}|${color}`);
-      try {
-        await setDoc(doc(db, 'productionTasks', taskId), {
-          taskDate, color, completed: !!completed, updatedBy: user.email, updatedAt: serverTimestamp()
-        });
-      } catch (error) {
-        console.error('Task sync failed:', error);
-        showToast('Centang tugas tersimpan di perangkat ini, tetapi gagal disinkronkan.', 'error');
-      }
     };
 
     onAuthStateChanged(auth, async (user) => {
       cloudReady = false;
       if (stopListening) { stopListening(); stopListening = null; }
-      if (stopProductionListening) { stopProductionListening(); stopProductionListening = null; }
-      if (stopTaskListening) { stopTaskListening(); stopTaskListening = null; }
-      latestSharedState = null;
-      remoteProductionRecords = [];
-      remoteTaskMap = {};
       if (!user) {
         localStorage.removeItem('niss_florist_current_employee');
         document.body.classList.add('auth-locked');
@@ -2384,13 +2349,10 @@
       if (!employee) { await signOut(auth); return; }
       window.completeEmployeeLogin(employee);
       try {
-        // Hanya Deva yang boleh membuat dokumen utama jika belum ada.
+        // Hanya perangkat pertama yang membuat database bersama yang akan menyalin data lokal awal.
         await runTransaction(db, async (transaction) => {
           const snapshot = await transaction.get(sharedStateRef);
           if (!snapshot.exists()) {
-            if (user.email !== adminEmail) {
-              throw new Error('Dokumen data utama belum dibuat. Silakan minta Deva login terlebih dahulu.');
-            }
             const localRaw = localStorage.getItem('niss_florist_empty_init_v1');
             const localState = localRaw ? JSON.parse(localRaw) : null;
             transaction.set(sharedStateRef, {
@@ -2400,44 +2362,22 @@
             });
           }
         });
-
         stopListening = onSnapshot(sharedStateRef, (snapshot) => {
           if (!snapshot.exists()) return;
           const data = snapshot.data();
           if (!data.state || typeof data.state !== 'object') return;
-          latestSharedState = data.state;
           lastRemoteJson = JSON.stringify(data.state);
-          publishCombinedState();
+          window.applyRemoteAppState(data.state);
           cloudReady = true;
           const pin = document.getElementById('login-screen');
           if (pin) pin.classList.add('hidden');
         }, (error) => {
           console.error('Firestore listener failed:', error);
-          showToast('Tidak dapat membaca data utama. Periksa Firestore Rules dan koneksi.', 'error');
-        });
-
-        stopProductionListening = onSnapshot(productionCollection, (snapshot) => {
-          remoteProductionRecords = snapshot.docs.map(item => item.data()).filter(item => item && item.id);
-          publishCombinedState();
-        }, (error) => {
-          console.error('Production listener failed:', error);
-          showToast('Tidak dapat membaca riwayat produksi bersama.', 'error');
-        });
-
-        stopTaskListening = onSnapshot(taskCollection, (snapshot) => {
-          remoteTaskMap = {};
-          snapshot.docs.forEach(item => {
-            const task = item.data();
-            if (task && task.taskDate && task.color) remoteTaskMap[`${task.taskDate}|${task.color}`] = !!task.completed;
-          });
-          publishCombinedState();
-        }, (error) => {
-          console.error('Task listener failed:', error);
-          showToast('Tidak dapat membaca status tugas bersama.', 'error');
+          showToast('Tidak dapat membaca data bersama. Periksa Firestore Rules dan koneksi.', 'error');
         });
       } catch (error) {
-        console.error('Firebase initialization failed:', error);
-        showToast(error.message || 'Gagal menghubungkan database. Periksa Firestore Rules dan koneksi.', 'error');
+        console.error('Firestore initialization failed:', error);
+        showToast('Gagal menghubungkan database. Periksa Firestore Rules dan koneksi.', 'error');
       }
     });
   </script>
