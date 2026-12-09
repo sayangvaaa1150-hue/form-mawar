@@ -290,6 +290,28 @@
         <div id="employee-salary-summary" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
       </div>
 
+      <!-- Laporan Laba Bersih Harian dan Bulanan -->
+      <div class="soft-card rounded-3xl p-4 sm:p-5 space-y-4">
+        <div>
+          <h3 class="font-display font-bold text-base text-inkwarm">Laporan Laba Bersih</h3>
+          <p class="text-xs text-inkmuted">Pilih tanggal atau bulan untuk melihat laba bersih berdasarkan tanggal pesanan. Biaya iklan dihitung berdasarkan tanggal pencatatannya.</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div class="rounded-2xl border border-[#F3DCE4] bg-creamSoft p-3.5 space-y-2">
+            <label for="profit-daily-date" class="block text-xs font-bold text-inkwarm">Laba Bersih Harian</label>
+            <input type="date" id="profit-daily-date" onchange="renderProfitPeriodReport()" class="w-full px-3 py-2.5 rounded-xl bg-white border border-[#EBC7D4] text-sm text-inkwarm" />
+            <p id="profit-daily-value" class="font-display font-extrabold text-xl text-emerald-700">Rp0</p>
+            <p id="profit-daily-detail" class="text-[11px] text-inkmuted">Omzet bersih dikurangi HPP dan biaya iklan.</p>
+          </div>
+          <div class="rounded-2xl border border-[#F3DCE4] bg-creamSoft p-3.5 space-y-2">
+            <label for="profit-monthly-month" class="block text-xs font-bold text-inkwarm">Laba Bersih Bulanan</label>
+            <input type="month" id="profit-monthly-month" onchange="renderProfitPeriodReport()" class="w-full px-3 py-2.5 rounded-xl bg-white border border-[#EBC7D4] text-sm text-inkwarm" />
+            <p id="profit-monthly-value" class="font-display font-extrabold text-xl text-emerald-700">Rp0</p>
+            <p id="profit-monthly-detail" class="text-[11px] text-inkmuted">Omzet bersih dikurangi HPP dan biaya iklan.</p>
+          </div>
+        </div>
+      </div>
+
       <!-- 9 Kartu Ringkasan KPI -->
       <div id="kpi-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
 
@@ -1310,7 +1332,39 @@
       lucide.createIcons();
     }
 
+    function calculateProfitForPeriod(metrics, matchesDate) {
+      const periodRows = metrics.salesRows.filter(row => row.isFirstRow && matchesDate(String(row.orderDate || '')));
+      const netReceipt = periodRows.reduce((sum, row) => sum + (Number(row.rowNet) || 0), 0);
+      const hpp = periodRows.reduce((sum, row) => sum + (Number(row.rowHpp) || 0), 0);
+      const ads = state.ads
+        .filter(ad => matchesDate(String(ad.date || '')))
+        .reduce((sum, ad) => sum + (Number(ad.amount) || 0), 0);
+      return { profit: netReceipt - hpp - ads, orderCount: periodRows.length, netReceipt, hpp, ads };
+    }
+
+    function renderProfitPeriodReport(metrics = calculateMetrics()) {
+      const dailyInput = document.getElementById('profit-daily-date');
+      const monthlyInput = document.getElementById('profit-monthly-month');
+      if (!dailyInput || !monthlyInput) return;
+
+      if (!dailyInput.value) dailyInput.value = todayISO();
+      if (!monthlyInput.value) monthlyInput.value = todayISO().slice(0, 7);
+
+      const dailyDate = dailyInput.value;
+      const daily = calculateProfitForPeriod(metrics, date => date === dailyDate);
+      document.getElementById('profit-daily-value').textContent = formatIDR(daily.profit);
+      document.getElementById('profit-daily-value').className = `font-display font-extrabold text-xl ${daily.profit >= 0 ? 'text-emerald-700' : 'text-pastelredDark'}`;
+      document.getElementById('profit-daily-detail').textContent = `${daily.orderCount} ID pesanan · Penerimaan ${formatIDR(daily.netReceipt)} · HPP ${formatIDR(daily.hpp)} · Iklan ${formatIDR(daily.ads)}`;
+
+      const monthlyKey = monthlyInput.value;
+      const monthly = calculateProfitForPeriod(metrics, date => date.slice(0, 7) === monthlyKey);
+      document.getElementById('profit-monthly-value').textContent = formatIDR(monthly.profit);
+      document.getElementById('profit-monthly-value').className = `font-display font-extrabold text-xl ${monthly.profit >= 0 ? 'text-emerald-700' : 'text-pastelredDark'}`;
+      document.getElementById('profit-monthly-detail').textContent = `${monthly.orderCount} ID pesanan · Penerimaan ${formatIDR(monthly.netReceipt)} · HPP ${formatIDR(monthly.hpp)} · Iklan ${formatIDR(monthly.ads)}`;
+    }
+
     function renderDashboard(metrics) {
+      renderProfitPeriodReport(metrics);
       document.getElementById('dash-capacity-badge').textContent =
         `Maks. ${state.settings.maxRolls} Roll · ${state.settings.ribbonPerRoll} Tangkai/Roll`;
 
