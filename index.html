@@ -285,9 +285,15 @@
         </span>
       </div>
 
-      <div class="soft-card rounded-2xl p-3 space-y-2">
+      <div class="soft-card rounded-2xl p-3 space-y-3">
         <div class="flex items-center justify-between"><h3 class="text-xs font-extrabold text-slate-700">Gaji Karyawan</h3><span class="text-[10px] text-slate-400">Akumulasi belum dibayar</span></div>
         <div id="employee-salary-summary" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
+        <div class="border-t border-blue-100 pt-3 space-y-2">
+          <label for="salary-daily-date" class="block text-xs font-bold text-slate-700">Rincian Gaji per Tanggal</label>
+          <input type="date" id="salary-daily-date" onchange="renderDailyEmployeeSalaries()" class="w-full sm:w-auto px-3 py-2 rounded-xl bg-white border border-blue-200 text-sm text-slate-800" />
+          <div id="employee-daily-salary-detail" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
+          <p class="text-[10px] text-slate-500">Gaji produksi dihitung dari tanggal produksi. Tambahan glitter Deva dihitung dari tanggal pesanan glitter.</p>
+        </div>
       </div>
 
       <!-- Laporan Laba Bersih Harian dan Bulanan -->
@@ -1009,6 +1015,27 @@
           <div><p class="text-[11px] font-bold text-slate-700">${x.name}</p><p class="text-sm font-extrabold text-blue-800">${formatIDR(x.due)}</p><p class="text-[9px] ${x.due > 0 ? 'text-amber-700' : 'text-emerald-700'}">${x.due > 0 ? 'Belum dibayar' : 'Sudah dibayar'}</p></div>
           ${isAdmin() ? `<button type="button" onclick="markEmployeePaid('${x.name}')" ${x.due <= 0 ? 'disabled' : ''} class="px-2.5 py-1.5 rounded-lg text-[10px] font-bold ${x.due > 0 ? 'bg-blue-700 text-white hover:bg-blue-800' : 'bg-slate-200 text-slate-400 cursor-not-allowed'}">Dibayar</button>` : ''}
         </div>`).join('');
+      const dateInput = document.getElementById('salary-daily-date');
+      if (dateInput && !dateInput.value) dateInput.value = todayISO();
+      renderDailyEmployeeSalaries();
+    }
+
+    function renderDailyEmployeeSalaries() {
+      const host = document.getElementById('employee-daily-salary-detail');
+      const date = document.getElementById('salary-daily-date')?.value;
+      if (!host || !date) return;
+      const daily = Object.fromEntries(EMPLOYEES.map(name => [name, 0]));
+      state.production.filter(p => p.date === date && EMPLOYEES.includes(p.employee)).forEach(p => {
+        daily[p.employee] += getEffectiveProductionQty(p) * (Number(state.settings.baseWage) || 0);
+      });
+      const glitterQty = state.sales.filter(row => row.variant === 'Glitter' && (row.orderDate || row.date) === date).reduce((sum, row) => sum + (Number(row.qty) || 0), 0);
+      daily.Deva += glitterQty * (Number(state.settings.glitterWage) || 0);
+      host.innerHTML = EMPLOYEES.map(name => `
+        <div class="rounded-xl border border-blue-100 bg-white px-3 py-2">
+          <p class="text-[11px] font-bold text-slate-700">${name}</p>
+          <p class="text-sm font-extrabold text-blue-800">${formatIDR(daily[name])}</p>
+          <p class="text-[9px] text-slate-500">${name === 'Deva' ? 'Termasuk tambahan glitter terjual' : 'Berdasarkan produksi tanggal tersebut'}</p>
+        </div>`).join('');
     }
 
     // ==================== HELPER FORMAT & UI ====================
@@ -1030,6 +1057,15 @@
       const rolls = Math.floor(total / perRoll);
       const remainder = total % perRoll;
       return remainder ? `${rolls} roll + ${remainder} tangkai` : `${rolls} roll`;
+    }
+
+    // Format kolom stok: bunga siap jual ditampilkan lebih dulu, pita roll+sisa di belakang.
+    function formatAvailableStock(flowerStems, ribbonStems) {
+      const perRoll = Math.max(1, Number(state.settings.ribbonPerRoll) || 25);
+      const ribbon = Math.max(0, Math.floor(Number(ribbonStems) || 0));
+      const rolls = Math.floor(ribbon / perRoll);
+      const remainder = ribbon % perRoll;
+      return `${formatNumber(Math.max(0, Math.floor(Number(flowerStems) || 0)))} / ${rolls},${remainder}`;
     }
 
     function formatNumber(value) {
@@ -1397,7 +1433,7 @@
             <span class="w-3.5 h-3.5 rounded-full border border-inkwarm/20 shrink-0" style="background:${c.swatch}"></span>
             <span>${c.name}</span>
           </td>
-          <td class="py-2.5 px-3 text-right font-extrabold text-inkwarm">${formatRibbonStock(c.flowerStock + c.ribbonStock)}</td>
+          <td class="py-2.5 px-3 text-right font-extrabold text-inkwarm">${formatAvailableStock(c.flowerStock, c.ribbonStock)}</td>
           <td class="py-2.5 px-3 text-right text-inkmuted">${formatRibbonStock(c.shippingRibbon)}</td>
           <td class="py-2.5 px-3 text-right font-semibold text-inkwarm">${c.minRestockRolls > 0 ? `${c.minRestockRolls} roll` : '0 roll'}</td>
           <td class="py-2.5 px-3">
@@ -1926,7 +1962,7 @@
           <td class="py-2.5 px-2.5 text-right">
             <input type="number" value="${c.initRibbon}" onchange="updateInitialStock('ribbon', '${c.name}', this.value)" aria-label="Stok awal pita ${c.name}" class="w-20 px-2 py-1 rounded-xl bg-creamSoft border border-[#EBC7D4] text-right font-semibold text-inkwarm" />
           </td>
-          <td class="py-2.5 px-2.5 text-right font-extrabold ${c.flowerStock < 0 || c.ribbonStock < 0 ? 'text-pastelredDark' : 'text-inkwarm'}">${formatRibbonStock(c.flowerStock + c.ribbonStock)}</td>
+          <td class="py-2.5 px-2.5 text-right font-extrabold ${c.flowerStock < 0 || c.ribbonStock < 0 ? 'text-pastelredDark' : 'text-inkwarm'}">${formatAvailableStock(c.flowerStock, c.ribbonStock)}</td>
           <td class="py-2.5 px-2.5 text-right"><input type="number" min="0" step="1" value="${c.minRibbonRolls}" onchange="updateMinimumRibbonStock('${c.name}', this.value)" aria-label="Minimal stok pita ${c.name} dalam roll" class="w-20 px-2 py-1 rounded-xl bg-blue-50 border border-blue-200 text-right font-semibold text-slate-800" /></td>
           <td class="py-2.5 px-2.5 text-right text-inkmuted">${formatRibbonStock(c.shippingRibbon)}</td>
           <td class="py-2.5 px-2.5 text-right font-semibold ${c.lowRibbonStock ? 'text-amber-700' : 'text-inkwarm'}">${c.minRestockRolls > 0 ? `${c.minRestockRolls} roll` : '0 roll'}</td>
