@@ -657,6 +657,39 @@
       </div>
     </section>
 
+    <!-- ==================== TAB: RETURN ==================== -->
+    <section id="view-return" class="tab-view hidden space-y-5">
+      <div class="soft-card rounded-3xl p-4 sm:p-5 space-y-4">
+        <div><h2 class="font-display font-bold text-base sm:text-lg text-inkwarm">Return Pesanan</h2><p class="text-xs text-inkmuted">Cari pesanan aktif berdasarkan jumlah tangkai dan varian, lalu pilih pesanan yang benar.</p></div>
+        <form onsubmit="searchReturnMatches(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+          <div><label class="block text-xs font-semibold mb-1">Jumlah Tangkai</label><input id="return-qty" type="number" min="1" step="1" required class="w-full px-3 py-2 rounded-xl border border-[#EBC7D4] bg-white text-sm"></div>
+          <div><label class="block text-xs font-semibold mb-1">Varian</label><select id="return-variant" class="w-full px-3 py-2 rounded-xl border border-[#EBC7D4] bg-white text-sm"><option>Glitter</option><option>Tanpa Glitter</option></select></div>
+          <button class="px-4 py-2.5 rounded-xl bg-pastelred text-white text-sm font-bold">Cari Pesanan</button>
+        </form>
+        <div id="return-match-list" class="space-y-2"><p class="text-xs text-slate-500">Masukkan jumlah dan varian untuk mencari pesanan.</p></div>
+      </div>
+      <div class="soft-card rounded-3xl p-4 sm:p-5 space-y-3"><h3 class="font-bold text-sm">Riwayat Return</h3><div id="return-history" class="space-y-2"></div></div>
+    </section>
+
+    <!-- ==================== TAB: CASHFLOW ==================== -->
+    <section id="view-cashflow" class="tab-view hidden space-y-5">
+      <div class="soft-card rounded-3xl p-4 sm:p-5 space-y-4">
+        <div><h2 class="font-display font-bold text-base sm:text-lg text-inkwarm">Cashflow / Arus Kas</h2><p class="text-xs text-inkmuted">Catat uang masuk, pengeluaran, dan pembelian bahan. Selisih pembelian dibanding harga standar ditampilkan terpisah.</p></div>
+        <form onsubmit="handleCashflowSubmit(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 items-end">
+          <div><label class="block text-xs font-semibold mb-1">Tanggal</label><input id="cash-date" type="date" required class="w-full px-3 py-2 rounded-xl border border-[#EBC7D4] bg-white text-sm"></div>
+          <div><label class="block text-xs font-semibold mb-1">Jenis Transaksi</label><select id="cash-type" onchange="toggleCashMaterialFields()" class="w-full px-3 py-2 rounded-xl border border-[#EBC7D4] bg-white text-sm"><option value="Masuk">Uang Masuk</option><option value="Keluar">Uang Keluar</option><option value="Pembelian Bahan">Pembelian Bahan</option></select></div>
+          <div><label class="block text-xs font-semibold mb-1">Keterangan</label><input id="cash-note" type="text" required placeholder="Contoh: penjualan tunai / biaya lain" class="w-full px-3 py-2 rounded-xl border border-[#EBC7D4] bg-white text-sm"></div>
+          <div id="cash-material-wrap" class="hidden"><label class="block text-xs font-semibold mb-1">Bahan</label><select id="cash-material" onchange="updateCashStandardLabel()" class="w-full px-3 py-2 rounded-xl border border-[#EBC7D4] bg-white text-sm"><option value="Pita">Pita (per roll)</option><option value="Tusuk Sate">Tusuk Sate (per 1.000 pcs)</option><option value="Lem Fox">Lem Fox (paket acuan)</option><option value="Glitter">Glitter (paket acuan)</option></select></div>
+          <div id="cash-qty-wrap" class="hidden"><label class="block text-xs font-semibold mb-1">Jumlah Paket</label><input id="cash-qty" type="number" min="0.01" step="0.01" value="1" oninput="updateCashStandardLabel()" class="w-full px-3 py-2 rounded-xl border border-[#EBC7D4] bg-white text-sm"></div>
+          <div id="cash-standard-wrap" class="hidden"><label class="block text-xs font-semibold mb-1">Harga Standar Total</label><div id="cash-standard-label" class="px-3 py-2 rounded-xl bg-creamSoft text-sm font-bold">-</div></div>
+          <div><label class="block text-xs font-semibold mb-1">Nominal Aktual (Rp)</label><input id="cash-amount" type="number" min="1" step="1" required class="w-full px-3 py-2 rounded-xl border border-[#EBC7D4] bg-white text-sm"></div>
+          <button class="px-4 py-2.5 rounded-xl bg-pastelred text-white text-sm font-bold">Simpan Transaksi</button>
+        </form>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3"><div class="soft-card rounded-2xl p-3"><p class="text-xs text-slate-500">Total Uang Masuk</p><b id="cash-total-in" class="text-lg">Rp0</b></div><div class="soft-card rounded-2xl p-3"><p class="text-xs text-slate-500">Total Uang Keluar</p><b id="cash-total-out" class="text-lg">Rp0</b></div><div class="soft-card rounded-2xl p-3"><p class="text-xs text-slate-500">Saldo Arus Kas</p><b id="cash-balance" class="text-lg">Rp0</b></div></div>
+      <div class="soft-card rounded-3xl p-4 sm:p-5 space-y-3"><h3 class="font-bold text-sm">Riwayat Cashflow</h3><div id="cashflow-history" class="space-y-2"></div></div>
+    </section>
+
     <!-- ==================== TAB 5: DATA UTAMA ==================== -->
     <section id="view-data-utama" class="tab-view hidden space-y-5">
       <div class="soft-card rounded-3xl p-4 sm:p-5 space-y-5">
@@ -755,6 +788,18 @@
             </div>
 
             <div>
+              <label for="cfg-skewer-yield" class="block text-xs font-semibold text-inkwarm mb-1">Hasil 1.000 Tusuk Sate (untuk berapa tangkai)</label>
+              <input type="number" id="cfg-skewer-yield" min="1" step="1" required class="w-full px-3 py-2 rounded-2xl bg-creamSoft border border-[#EBC7D4] text-xs sm:text-sm font-semibold text-inkwarm" />
+            </div>
+            <div>
+              <label for="cfg-glue-yield" class="block text-xs font-semibold text-inkwarm mb-1">Pemakaian Lem Fox (jumlah tangkai per harga acuan)</label>
+              <input type="number" id="cfg-glue-yield" min="1" step="1" required class="w-full px-3 py-2 rounded-2xl bg-creamSoft border border-[#EBC7D4] text-xs sm:text-sm font-semibold text-inkwarm" />
+            </div>
+            <div>
+              <label for="cfg-glitter-yield" class="block text-xs font-semibold text-inkwarm mb-1">Pemakaian Glitter (jumlah tangkai per harga acuan)</label>
+              <input type="number" id="cfg-glitter-yield" min="1" step="1" required class="w-full px-3 py-2 rounded-2xl bg-creamSoft border border-[#EBC7D4] text-xs sm:text-sm font-semibold text-inkwarm" />
+            </div>
+            <div>
               <label for="cfg-glitter-1000" class="block text-xs font-semibold text-inkwarm mb-1">Biaya Glitter per 1.000 Tangkai (Rp)</label>
               <input type="number" id="cfg-glitter-1000" min="0" required class="w-full px-3 py-2 rounded-2xl bg-creamSoft border border-[#EBC7D4] text-xs sm:text-sm font-semibold text-inkwarm" />
             </div>
@@ -776,7 +821,7 @@
 
   <!-- Navigasi Tab Bawah (5 Tab) -->
   <nav aria-label="Navigasi utama" class="fixed bottom-0 inset-x-0 z-30 bg-cream/95 backdrop-blur-md border-t border-[#F4DCE4] shadow-[0_-6px_20px_-10px_rgba(74,50,58,0.14)]">
-    <div class="max-w-6xl mx-auto px-2 py-1.5 grid grid-cols-6 gap-1">
+    <div class="max-w-6xl mx-auto px-2 py-1.5 grid grid-cols-8 gap-1">
       <button type="button" onclick="switchTab('dashboard')" data-nav="dashboard" class="bottom-nav-btn nav-active flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl text-[10px] sm:text-xs font-semibold transition cursor-pointer">
         <i data-lucide="layout-dashboard" class="w-4 h-4 mb-0.5"></i>
         <span>Dashboard</span>
@@ -802,6 +847,8 @@
         <span>Stok &amp; Iklan</span>
       </button>
 
+      <button type="button" onclick="switchTab('return')" data-nav="return" data-admin-only class="bottom-nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl text-[10px] sm:text-xs font-semibold text-inkmuted hover:bg-babypink/50 transition cursor-pointer"><i data-lucide="corner-up-left" class="w-4 h-4 mb-0.5"></i><span>Return</span></button>
+      <button type="button" onclick="switchTab('cashflow')" data-nav="cashflow" data-admin-only class="bottom-nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl text-[10px] sm:text-xs font-semibold text-inkmuted hover:bg-babypink/50 transition cursor-pointer"><i data-lucide="wallet" class="w-4 h-4 mb-0.5"></i><span>Cashflow</span></button>
       <button type="button" onclick="switchTab('data-utama')" data-nav="data-utama" data-admin-only class="bottom-nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl text-[10px] sm:text-xs font-semibold text-inkmuted hover:bg-babypink/50 transition cursor-pointer">
         <i data-lucide="sliders-horizontal" class="w-4 h-4 mb-0.5"></i>
         <span>Data Utama</span>
@@ -870,6 +917,9 @@
           baseWage: 550,
           glitterWage: 100,
           glitterPer1000: 95000,
+          skewerYield: 1000,
+          glueYield: 1000,
+          glitterYield: 1000,
         },
         initFlowerStock: createEmptyColorMap(),
         initRibbonStock: createEmptyColorMap(),
@@ -879,6 +929,9 @@
         ribbonCheckouts: [],
         ads: [],
         salaryPayments: [],
+        salaryAdjustments: [],
+        returns: [],
+        cashflow: [],
         completedTasks: {},
         productionCorrections: [],
       };
@@ -886,6 +939,9 @@
 
     let state = loadState();
     state.salaryPayments = Array.isArray(state.salaryPayments) ? state.salaryPayments : [];
+    state.salaryAdjustments = Array.isArray(state.salaryAdjustments) ? state.salaryAdjustments : [];
+    state.returns = Array.isArray(state.returns) ? state.returns : [];
+    state.cashflow = Array.isArray(state.cashflow) ? state.cashflow : [];
     let currentEmployee = localStorage.getItem('niss_florist_current_employee') || '';
     const EMPLOYEES = ['Deva', 'Nisa', 'Warda'];
     let deferredInstallPrompt = null;
@@ -911,6 +967,9 @@
           ribbonCheckouts: Array.isArray(parsed.ribbonCheckouts) ? parsed.ribbonCheckouts : [],
           ads: Array.isArray(parsed.ads) ? parsed.ads : [],
           salaryPayments: Array.isArray(parsed.salaryPayments) ? parsed.salaryPayments : [],
+          salaryAdjustments: Array.isArray(parsed.salaryAdjustments) ? parsed.salaryAdjustments : [],
+          returns: Array.isArray(parsed.returns) ? parsed.returns : [],
+          cashflow: Array.isArray(parsed.cashflow) ? parsed.cashflow : [],
           completedTasks: parsed.completedTasks && typeof parsed.completedTasks === 'object' ? parsed.completedTasks : {},
           productionCorrections: Array.isArray(parsed.productionCorrections) ? parsed.productionCorrections : [],
         };
@@ -928,14 +987,17 @@
       }
     }
 
-    // Semua karyawan memiliki akses yang sama, seperti aplikasi sebelumnya.
-    // Nama karyawan tetap dicatat pada data produksi untuk perhitungan upah.
-    function isAdmin() { return true; }
-    function requireAdmin(action = 'melakukan tindakan ini') { return true; }
+    // Deva adalah admin. Nisa dan Warda dapat mengelola Produksi, tetapi tidak menghapus.
+    function isAdmin() { return currentEmployee === 'Deva'; }
+    function requireAdmin(action = 'melakukan tindakan ini') {
+      if (isAdmin()) return true;
+      showToast('Hanya Deva yang dapat ' + action + '.', 'error');
+      return false;
+    }
     function applyRolePermissions() {
       const admin = isAdmin();
       document.querySelectorAll('[data-admin-only]').forEach(el => el.classList.toggle('hidden', !admin));
-      ['penjualan', 'stok-iklan', 'data-utama'].forEach(tab => {
+      ['penjualan', 'stok-iklan', 'data-utama', 'return', 'cashflow'].forEach(tab => {
         const nav = document.querySelector(`[data-nav="${tab}"]`);
         const view = document.getElementById(`view-${tab}`);
         if (nav) nav.classList.toggle('hidden', !admin);
@@ -944,7 +1006,11 @@
       const scannerButton = document.querySelector('header button[onclick="openScannerFromAnyTab()"]');
       if (scannerButton) scannerButton.classList.toggle('hidden', !admin);
       const navGrid = document.querySelector('nav[aria-label="Navigasi utama"] > div');
-      if (navGrid) navGrid.classList.toggle('grid-cols-6', admin), navGrid.classList.toggle('grid-cols-3', !admin);
+      if (navGrid) {
+        navGrid.classList.toggle('grid-cols-8', admin);
+        navGrid.classList.toggle('grid-cols-3', !admin);
+      }
+      document.querySelectorAll('[data-salary-admin]').forEach(el => el.classList.toggle('hidden', !admin));
     }
 
     function loginEmployee(name) {
@@ -996,11 +1062,11 @@
     function employeeEarnings() {
       const earned = Object.fromEntries(EMPLOYEES.map(n => [n, 0]));
       state.production.forEach(p => {
-        if (EMPLOYEES.includes(p.employee)) earned[p.employee] += getEffectiveProductionQty(p) * (Number(state.settings.baseWage) || 0);
+        if (EMPLOYEES.includes(p.employee)) earned[p.employee] += getEffectiveProductionQty(p) * (Number(p.wageRate ?? state.settings.baseWage) || 0);
       });
       // Upah tambahan glitter dibayarkan kepada Deva hanya setelah item glitter tercatat terjual.
-      const glitterSold = state.sales.filter(row => row.variant === 'Glitter').reduce((sum, row) => sum + (Number(row.qty) || 0), 0);
-      earned.Deva += glitterSold * (Number(state.settings.glitterWage) || 0);
+      state.sales.filter(row => row.variant === 'Glitter').forEach(row => { earned.Deva += (Number(row.qty) || 0) * (Number(row.glitterWage ?? state.settings.glitterWage) || 0); });
+      (state.salaryAdjustments || []).forEach(a => { if (EMPLOYEES.includes(a.employee)) earned[a.employee] += Number(a.amount) || 0; });
       const paid = Object.fromEntries(EMPLOYEES.map(n => [n, 0]));
       (state.salaryPayments || []).forEach(x => { if (EMPLOYEES.includes(x.employee)) paid[x.employee] += Number(x.amount) || 0; });
       return EMPLOYEES.map(name => ({ name, earned: earned[name], paid: paid[name], due: Math.max(0, earned[name] - paid[name]) }));
@@ -1024,10 +1090,28 @@
         showToast('Format tanggal tidak valid. Gunakan YYYY-MM-DD.', 'error'); return;
       }
       state.salaryPayments = state.salaryPayments || [];
-      state.salaryPayments.unshift({ id: 'pay-' + Date.now(), employee: name, amount, date: paymentDate, recordedAt: new Date().toISOString() });
+      state.salaryPayments.unshift({ id: 'pay-' + Date.now(), employee: name, amount, date: paymentDate, recordedBy: currentEmployee, recordedAt: new Date().toISOString() });
       saveState(); renderAll();
       const remaining = Math.max(0, row.due - amount);
       showToast('Pembayaran ' + name + ' tercatat. Sisa gaji: ' + formatIDR(remaining));
+    }
+
+    function adjustEmployeeSalary(name) {
+      if (!canManageSalary()) { showToast('Hanya Deva yang dapat mengoreksi gaji.', 'error'); return; }
+      const raw = window.prompt('Masukkan koreksi gaji untuk ' + name + '. Gunakan angka positif untuk menambah atau negatif untuk mengurangi. Contoh: -5000');
+      if (raw === null) return;
+      const amount = Math.round(Number(String(raw).replace(/,/g, '.')) || 0);
+      if (!amount) { showToast('Nominal koreksi tidak valid.', 'error'); return; }
+      const current = employeeEarnings().find(x => x.name === name);
+      if (!current || current.earned + amount < current.paid) { showToast('Koreksi tidak boleh membuat total pendapatan lebih kecil dari gaji yang sudah dibayarkan.', 'error'); return; }
+      const reason = window.prompt('Alasan koreksi gaji:');
+      if (reason === null || !reason.trim()) return;
+      const date = window.prompt('Tanggal pendapatan/koreksi (YYYY-MM-DD):', todayISO());
+      if (date === null) return;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(date + 'T00:00:00'))) { showToast('Format tanggal tidak valid.', 'error'); return; }
+      state.salaryAdjustments = Array.isArray(state.salaryAdjustments) ? state.salaryAdjustments : [];
+      state.salaryAdjustments.unshift({ id:'adj-' + Date.now(), employee:name, amount, reason:reason.trim(), date, recordedBy:currentEmployee, recordedAt:new Date().toISOString() });
+      saveState(); renderAll(); showToast('Koreksi gaji ' + name + ' berhasil dicatat.');
     }
 
     function salaryEarningsHistory() {
@@ -1035,14 +1119,15 @@
       state.production.forEach(p => {
         if (!EMPLOYEES.includes(p.employee) || !p.date) return;
         const key = p.date + '|' + p.employee;
-        rows.set(key, (rows.get(key) || 0) + getEffectiveProductionQty(p) * (Number(state.settings.baseWage) || 0));
+        rows.set(key, (rows.get(key) || 0) + getEffectiveProductionQty(p) * (Number(p.wageRate ?? state.settings.baseWage) || 0));
       });
       state.sales.filter(x => x.variant === 'Glitter').forEach(x => {
         const date = x.orderDate || x.date;
         if (!date) return;
         const key = date + '|Deva';
-        rows.set(key, (rows.get(key) || 0) + (Number(x.qty) || 0) * (Number(state.settings.glitterWage) || 0));
+        rows.set(key, (rows.get(key) || 0) + (Number(x.qty) || 0) * (Number(x.glitterWage ?? state.settings.glitterWage) || 0));
       });
+      (state.salaryAdjustments || []).forEach(a => { if (!a.date || !EMPLOYEES.includes(a.employee)) return; const key = a.date + '|' + a.employee; rows.set(key, (rows.get(key) || 0) + (Number(a.amount) || 0)); });
       return [...rows.entries()].map(([key, amount]) => { const [date, employee] = key.split('|'); return { date, employee, amount }; })
         .filter(x => x.amount > 0).sort((a,b) => b.date.localeCompare(a.date) || a.employee.localeCompare(b.employee));
     }
@@ -1056,7 +1141,7 @@
       }
       if (paymentsHost) {
         const rows = [...(state.salaryPayments || [])].sort((a,b) => String(b.date || '').localeCompare(String(a.date || '')));
-        paymentsHost.innerHTML = rows.length ? rows.map(x => `<div class="rounded-lg border border-emerald-100 bg-white px-3 py-2 flex items-center justify-between gap-2 text-[11px]"><div><b>${x.employee || 'Karyawan'}</b><p class="text-slate-500">Tanggal dibayar: ${x.date || 'Tanggal lama tidak tercatat'}</p></div><b class="text-emerald-700">${formatIDR(x.amount)}</b></div>`).join('') : '<p class="text-[11px] text-slate-500">Belum ada riwayat pembayaran gaji.</p>';
+        paymentsHost.innerHTML = rows.length ? rows.map(x => `<div class="rounded-lg border border-emerald-100 bg-white px-3 py-2 flex items-center justify-between gap-2 text-[11px]"><div><b>${x.employee || 'Karyawan'}</b><p class="text-slate-500">Tanggal dibayar: ${x.date || 'Tanggal lama tidak tercatat'} · Dicatat oleh: ${x.recordedBy || 'Data lama'}</p></div><b class="text-emerald-700">${formatIDR(x.amount)}</b></div>`).join('') : '<p class="text-[11px] text-slate-500">Belum ada riwayat pembayaran gaji.</p>';
       }
     }
 
@@ -1066,7 +1151,7 @@
       host.innerHTML = employeeEarnings().map(x => `
         <div class="rounded-xl border border-blue-100 bg-blue-50/70 px-3 py-2 flex items-center justify-between gap-2">
           <div><p class="text-[11px] font-bold text-slate-700">${x.name}</p><p class="text-sm font-extrabold text-blue-800">Sisa ${formatIDR(x.due)}</p><p class="text-[9px] text-slate-500">Pendapatan ${formatIDR(x.earned)} · Dibayar ${formatIDR(x.paid)}</p><p class="text-[9px] ${x.due > 0 ? 'text-amber-700' : 'text-emerald-700'}">${x.due > 0 ? (x.paid > 0 ? 'Dibayar sebagian' : 'Belum dibayar') : 'Lunas'}</p></div>
-          ${canManageSalary() ? `<button type="button" onclick="markEmployeePaid('${x.name}')" ${x.due <= 0 ? 'disabled' : ''} class="px-2.5 py-1.5 rounded-lg text-[10px] font-bold ${x.due > 0 ? 'bg-blue-700 text-white hover:bg-blue-800' : 'bg-slate-200 text-slate-400 cursor-not-allowed'}">Dibayar</button>` : ''}
+          ${canManageSalary() ? `<div class="flex flex-col gap-1"><button type="button" onclick="markEmployeePaid('${x.name}')" ${x.due <= 0 ? 'disabled' : ''} class="px-2.5 py-1.5 rounded-lg text-[10px] font-bold ${x.due > 0 ? 'bg-blue-700 text-white hover:bg-blue-800' : 'bg-slate-200 text-slate-400 cursor-not-allowed'}">Dibayar</button><button type="button" onclick="adjustEmployeeSalary('${x.name}')" class="px-2.5 py-1.5 rounded-lg text-[10px] font-bold border border-blue-200 text-blue-700">Koreksi</button></div>` : ''}
         </div>`).join('');
       const dateInput = document.getElementById('salary-daily-date');
       if (dateInput && !dateInput.value) dateInput.value = todayISO();
@@ -1080,10 +1165,11 @@
       if (!host || !date) return;
       const daily = Object.fromEntries(EMPLOYEES.map(name => [name, 0]));
       state.production.filter(p => p.date === date && EMPLOYEES.includes(p.employee)).forEach(p => {
-        daily[p.employee] += getEffectiveProductionQty(p) * (Number(state.settings.baseWage) || 0);
+        daily[p.employee] += getEffectiveProductionQty(p) * (Number(p.wageRate ?? state.settings.baseWage) || 0);
       });
       const glitterQty = state.sales.filter(row => row.variant === 'Glitter' && (row.orderDate || row.date) === date).reduce((sum, row) => sum + (Number(row.qty) || 0), 0);
-      daily.Deva += glitterQty * (Number(state.settings.glitterWage) || 0);
+      state.sales.filter(row => row.variant === 'Glitter' && (row.orderDate || row.date) === date).forEach(row => { daily.Deva += (Number(row.qty)||0) * (Number(row.glitterWage ?? state.settings.glitterWage)||0); });
+      (state.salaryAdjustments || []).filter(a => a.date === date && EMPLOYEES.includes(a.employee)).forEach(a => { daily[a.employee] += Number(a.amount)||0; });
       host.innerHTML = EMPLOYEES.map(name => `
         <div class="rounded-xl border border-blue-100 bg-white px-3 py-2">
           <p class="text-[11px] font-bold text-slate-700">${name}</p>
@@ -1130,15 +1216,15 @@
       const s = state.settings;
       const yieldQty = Math.max(1, Number(s.yieldPerRoll) || 25);
       const ribbonCostPerStem = (Number(s.ribbonPrice) || 0) / yieldQty;
-      const skewerCostPerStem = (Number(s.skewerPer1000) || 0) / 1000;
-      const glueCostPerStem = (Number(s.gluePer1000) || 0) / 1000;
+      const skewerCostPerStem = (Number(s.skewerPer1000) || 0) / Math.max(1, Number(s.skewerYield) || 1000);
+      const glueCostPerStem = (Number(s.gluePer1000) || 0) / Math.max(1, Number(s.glueYield) || 1000);
       const wageCostPerStem = Number(s.baseWage) || 0;
 
       const baseHpp = ribbonCostPerStem + skewerCostPerStem + glueCostPerStem + wageCostPerStem;
       if (variant === 'Tanpa Glitter') {
         return baseHpp;
       }
-      const glitterAdd = (Number(s.glitterWage) || 0) + ((Number(s.glitterPer1000) || 0) / 1000);
+      const glitterAdd = (Number(s.glitterWage) || 0) + ((Number(s.glitterPer1000) || 0) / Math.max(1, Number(s.glitterYield) || 1000));
       return baseHpp + glitterAdd;
     }
 
@@ -1187,7 +1273,7 @@
     }
 
     function switchTab(tabId) {
-      if (!isAdmin() && ['penjualan', 'stok-iklan', 'data-utama'].includes(tabId)) { showToast('Menu ini hanya dapat diakses Deva.', 'error'); return; }
+      if (!isAdmin() && ['penjualan', 'stok-iklan', 'data-utama', 'return', 'cashflow'].includes(tabId)) { showToast('Menu ini hanya dapat diakses Deva.', 'error'); return; }
       document.querySelectorAll('.tab-view').forEach(sec => sec.classList.add('hidden'));
       document.getElementById('view-' + tabId)?.classList.remove('hidden');
 
@@ -1208,6 +1294,8 @@
         'produksi': 'Riwayat & Input Produksi Bunga Harian',
         'stok-iklan': 'Stok Bunga, Pita, Checkout & Iklan',
         'data-utama': 'Data Utama, Parameter, Export CSV & Reset',
+        'return': 'Return Pesanan dan Riwayat',
+        'cashflow': 'Cashflow / Arus Kas',
       };
       document.getElementById('header-subtitle').textContent = titles[tabId] || 'niss.florist';
       renderAll();
@@ -1419,6 +1507,8 @@
       renderProductionSection();
       renderStockAndAdsSection(metrics);
       renderSettingsSection();
+      renderReturnSection();
+      renderCashflowSection();
       lucide.createIcons();
     }
 
@@ -1650,6 +1740,7 @@
             color,
             variant,
             qty,
+            glitterWage: Number(state.settings.glitterWage) || 0,
           });
         }
       });
@@ -1915,6 +2006,7 @@
         color,
         qty,
         employee: currentEmployee,
+        wageRate: Number(state.settings.baseWage) || 0,
       });
       saveState();
       document.getElementById('prod-qty').value = '';
@@ -1923,6 +2015,7 @@
     }
 
     function editProductionItem(id) {
+      if (!EMPLOYEES.includes(currentEmployee)) { showToast('Silakan login terlebih dahulu.', 'error'); return; }
       const item = state.production.find(p => p.id === id);
       if (!item) return;
       const oldQty = getEffectiveProductionQty(item);
@@ -2145,6 +2238,91 @@
       showToast('Biaya iklan dihapus.');
     }
 
+    // ==================== RETURN PESANAN ====================
+    function searchReturnMatches(e) {
+      if (e) e.preventDefault();
+      if (!requireAdmin('mengelola return')) return;
+      const qty = Number(document.getElementById('return-qty').value);
+      const variant = document.getElementById('return-variant').value;
+      if (!Number.isInteger(qty) || qty <= 0) { showToast('Jumlah return harus bilangan bulat lebih dari 0.', 'error'); return; }
+      const matches = state.sales.filter(x => Number(x.qty) === qty && x.variant === variant);
+      const host = document.getElementById('return-match-list');
+      if (!matches.length) { host.innerHTML = '<p class="text-xs text-rose-600">Tidak ditemukan pesanan aktif dengan jumlah dan varian tersebut.</p>'; return; }
+      host.innerHTML = matches.map(x => `<div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#EBC7D4] bg-white p-3"><div class="text-xs"><b>${x.orderId || 'Tanpa ID'}</b><p class="text-slate-500">Tanggal: ${x.orderDate || x.date || '-'} · ${x.color || '-'} · ${x.variant} · ${formatNumber(x.qty)} tangkai</p></div><button type="button" onclick="completeReturn('${x.id}')" class="px-3 py-2 rounded-lg bg-pastelred text-white text-xs font-bold">Pilih Return Ini</button></div>`).join('');
+    }
+    function completeReturn(id) {
+      if (!requireAdmin('menyimpan return')) return;
+      const row = state.sales.find(x => x.id === id);
+      if (!row) { showToast('Pesanan sudah tidak aktif atau tidak ditemukan.', 'error'); return; }
+      openConfirmModal('Konfirmasi Return', `Keluarkan item ${row.orderId || ''} (${row.color}, ${row.variant}, ${row.qty} tangkai) dari penjualan aktif dan simpan ke riwayat return?`, () => {
+        state.returns = Array.isArray(state.returns) ? state.returns : [];
+        state.returns.unshift({ ...row, returnId: 'ret-' + Date.now(), returnedAt: todayISO(), returnedBy: currentEmployee });
+        state.sales = state.sales.filter(x => x.id !== id);
+        saveState(); renderAll();
+        document.getElementById('return-match-list').innerHTML = '<p class="text-xs text-emerald-700">Return berhasil dicatat dan dipindahkan ke riwayat.</p>';
+        showToast('Return dicatat. Pesanan dikeluarkan dari penjualan aktif.');
+      });
+    }
+    function renderReturnSection() {
+      const host = document.getElementById('return-history'); if (!host) return;
+      const rows = state.returns || [];
+      host.innerHTML = rows.length ? rows.map(x => `<div class="rounded-xl border border-[#EBC7D4] bg-white p-3 flex flex-wrap justify-between gap-2 text-xs"><div><b>${x.orderId || 'Tanpa ID'}</b><p class="text-slate-500">Tanggal return: ${x.returnedAt || '-'} · Pesanan: ${x.orderDate || '-'} · ${x.color || '-'} · ${x.variant || '-'}</p></div><b>${formatNumber(x.qty)} tangkai</b></div>`).join('') : '<p class="text-xs text-slate-500">Belum ada riwayat return.</p>';
+    }
+
+    // ==================== CASHFLOW ====================
+    function cashStandardPrice(material) {
+      const s = state.settings;
+      return ({ 'Pita': Number(s.ribbonPrice)||0, 'Tusuk Sate': Number(s.skewerPer1000)||0, 'Lem Fox': Number(s.gluePer1000)||0, 'Glitter': Number(s.glitterPer1000)||0 })[material] || 0;
+    }
+    function toggleCashMaterialFields() {
+      const purchase = document.getElementById('cash-type')?.value === 'Pembelian Bahan';
+      ['cash-material-wrap','cash-qty-wrap','cash-standard-wrap'].forEach(id => document.getElementById(id)?.classList.toggle('hidden', !purchase));
+      updateCashStandardLabel();
+      const amount = document.getElementById('cash-amount'); if (amount) amount.placeholder = purchase ? 'Total harga aktual pembelian' : 'Nominal transaksi';
+    }
+    function updateCashStandardLabel() {
+      const material = document.getElementById('cash-material')?.value || 'Pita';
+      const qty = Number(document.getElementById('cash-qty')?.value) || 1;
+      const host = document.getElementById('cash-standard-label');
+      if (host) host.textContent = formatIDR(cashStandardPrice(material) * qty);
+    }
+    function handleCashflowSubmit(e) {
+      e.preventDefault(); if (!requireAdmin('mencatat cashflow')) return;
+      const type = document.getElementById('cash-type').value;
+      const date = document.getElementById('cash-date').value || todayISO();
+      const note = document.getElementById('cash-note').value.trim();
+      const amount = Math.round(Number(document.getElementById('cash-amount').value) || 0);
+      if (!note || amount <= 0) { showToast('Keterangan dan nominal harus diisi dengan benar.', 'error'); return; }
+      let standard = 0, variance = 0, material = '', qty = 0;
+      if (type === 'Pembelian Bahan') {
+        material = document.getElementById('cash-material').value;
+        qty = Number(document.getElementById('cash-qty').value) || 0;
+        if (qty <= 0) { showToast('Jumlah paket bahan harus lebih dari 0.', 'error'); return; }
+        standard = cashStandardPrice(material) * qty;
+        variance = amount - standard;
+      }
+      const direction = type === 'Masuk' ? 'in' : 'out';
+      state.cashflow = Array.isArray(state.cashflow) ? state.cashflow : [];
+      state.cashflow.unshift({ id:'cash-' + Date.now(), type, direction, date, note, amount, material, qty, standard, variance, recordedBy: currentEmployee });
+      saveState(); e.target.reset();
+      document.getElementById('cash-date').value = todayISO(); toggleCashMaterialFields(); renderAll();
+      showToast('Transaksi cashflow berhasil dicatat.');
+    }
+    function deleteCashflowItem(id) {
+      if (!requireAdmin('menghapus transaksi cashflow')) return;
+      openConfirmModal('Hapus Transaksi Cashflow', 'Hapus catatan arus kas ini?', () => { state.cashflow = (state.cashflow||[]).filter(x=>x.id!==id); saveState(); renderAll(); });
+    }
+    function renderCashflowSection() {
+      const host = document.getElementById('cashflow-history'); if (!host) return;
+      const rows = state.cashflow || [];
+      const incoming = rows.filter(x=>x.direction==='in').reduce((a,x)=>a+(Number(x.amount)||0),0);
+      const outgoing = rows.filter(x=>x.direction==='out').reduce((a,x)=>a+(Number(x.amount)||0),0);
+      document.getElementById('cash-total-in').textContent = formatIDR(incoming);
+      document.getElementById('cash-total-out').textContent = formatIDR(outgoing);
+      document.getElementById('cash-balance').textContent = formatIDR(incoming-outgoing);
+      host.innerHTML = rows.length ? rows.map(x => `<div class="rounded-xl border border-[#EBC7D4] bg-white p-3 text-xs flex flex-wrap items-center justify-between gap-2"><div><b>${x.date || '-'} · ${x.note || '-'}</b><p class="text-slate-500">${x.type}${x.material ? ' · '+x.material+' ('+x.qty+' paket)' : ''}${x.type==='Pembelian Bahan' ? ' · Standar '+formatIDR(x.standard)+' · '+(x.variance>0?'Biaya tambahan: -'+formatIDR(x.variance):x.variance<0?'Lebih hemat: +'+formatIDR(Math.abs(x.variance)):'Sesuai harga standar') : ''}</p></div><div class="flex items-center gap-3"><b class="${x.direction==='in'?'text-emerald-700':'text-rose-700'}">${x.direction==='in'?'+':'-'}${formatIDR(x.amount)}</b><button type="button" onclick="deleteCashflowItem('${x.id}')" class="text-rose-600" aria-label="Hapus">✕</button></div></div>`).join('') : '<p class="text-xs text-slate-500">Belum ada transaksi cashflow.</p>';
+    }
+
     // ==================== DATA UTAMA, CSV & RESET ====================
     function renderSettingsSection() {
       const s = state.settings;
@@ -2164,6 +2342,9 @@
       document.getElementById('cfg-base-wage').value = s.baseWage;
       document.getElementById('cfg-glitter-wage').value = s.glitterWage;
       document.getElementById('cfg-glitter-1000').value = s.glitterPer1000;
+      document.getElementById('cfg-skewer-yield').value = s.skewerYield || 1000;
+      document.getElementById('cfg-glue-yield').value = s.glueYield || 1000;
+      document.getElementById('cfg-glitter-yield').value = s.glitterYield || 1000;
 
       document.getElementById('hpp-formula-summary').innerHTML = `
         <span>HPP Otomatis Tanpa Glitter: <strong>${formatDecimalIDR(computeUnitHPP('Tanpa Glitter'))}</strong> / tangkai</span>
@@ -2191,6 +2372,9 @@
         baseWage: Math.max(0, Number(document.getElementById('cfg-base-wage').value) || 550),
         glitterWage: Math.max(0, Number(document.getElementById('cfg-glitter-wage').value) || 100),
         glitterPer1000: Math.max(0, Number(document.getElementById('cfg-glitter-1000').value) || 95000),
+        skewerYield: Math.max(1, Number(document.getElementById('cfg-skewer-yield').value) || 1000),
+        glueYield: Math.max(1, Number(document.getElementById('cfg-glue-yield').value) || 1000),
+        glitterYield: Math.max(1, Number(document.getElementById('cfg-glitter-yield').value) || 1000),
       };
       saveState();
       renderAll();
@@ -2377,6 +2561,8 @@
       document.getElementById('prod-date').value = today;
       document.getElementById('co-date').value = today;
       document.getElementById('ad-date').value = today;
+      if (document.getElementById('cash-date')) document.getElementById('cash-date').value = today;
+      toggleCashMaterialFields();
 
       const colorOptions = buildColorSelectHTML('Baby Pink');
       document.getElementById('prod-color').innerHTML = colorOptions;
