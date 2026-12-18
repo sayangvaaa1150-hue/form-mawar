@@ -499,25 +499,14 @@
           <p class="text-xs text-inkmuted">Target otomatis dihitung dari pesanan warna yang sama pada hari sebelumnya (H-1) sesuai rentang riwayat prediksi.</p>
         </div>
 
-        <form onsubmit="handleProductionSubmit(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+        <form onsubmit="handleProductionSubmit(event)" class="space-y-3">
           <div>
             <label for="prod-date" class="block text-xs font-semibold text-inkwarm mb-1">Tanggal Produksi</label>
-            <input type="date" id="prod-date" required class="w-full px-3.5 py-2.5 rounded-2xl bg-creamSoft border border-[#EBC7D4] text-xs sm:text-sm text-inkwarm" />
+            <input type="date" id="prod-date" required class="w-full sm:max-w-xs px-3.5 py-2.5 rounded-2xl bg-creamSoft border border-[#EBC7D4] text-xs sm:text-sm text-inkwarm" />
           </div>
-
-          <div>
-            <label for="prod-color" class="block text-xs font-semibold text-inkwarm mb-1">Warna Bunga</label>
-            <select id="prod-color" class="w-full px-3.5 py-2.5 rounded-2xl bg-creamSoft border border-[#EBC7D4] text-xs sm:text-sm font-medium text-inkwarm"></select>
-          </div>
-
-          <div>
-            <label for="prod-qty" class="block text-xs font-semibold text-inkwarm mb-1">Jumlah Diproduksi</label>
-            <input type="number" id="prod-qty" min="1" required placeholder="0" class="w-full px-3.5 py-2.5 rounded-2xl bg-creamSoft border border-[#EBC7D4] text-xs sm:text-sm font-semibold text-inkwarm" />
-          </div>
-
-          <button type="submit" class="w-full py-2.5 px-4 rounded-2xl bg-pastelred hover:bg-pastelredDark text-white text-xs sm:text-sm font-bold transition cursor-pointer">
-            + Simpan Produksi
-          </button>
+          <div class="flex items-center justify-between gap-2"><p class="text-xs font-semibold text-inkwarm">Daftar warna dan jumlah produksi</p><button type="button" onclick="addProductionRow()" class="px-3 py-2 rounded-xl bg-babypink text-inkwarm text-xs font-bold border border-[#EBC7D4]">+ Tambah Warna</button></div>
+          <div id="production-items-list" class="space-y-2"></div>
+          <button type="submit" class="w-full sm:w-auto py-2.5 px-5 rounded-2xl bg-pastelred hover:bg-pastelredDark text-white text-xs sm:text-sm font-bold transition cursor-pointer">+ Simpan Semua Produksi</button>
         </form>
       </div>
 
@@ -1327,7 +1316,7 @@
       // Agregasi omzet dan HPP per ID Pesanan
       const orderTotals = {};
       state.sales.forEach(row => {
-        const oid = String(row.orderId || '').trim();
+        const oid = String(row.orderGroupId || row.orderId || '').trim();
         const isPlain = row.variant === 'Tanpa Glitter';
         const unitPrice = isPlain ? Number(s.pricePlain) : Number(s.priceGlitter);
         const unitHpp = computeUnitHPP(row.variant);
@@ -1350,7 +1339,7 @@
       let totalSoldStems = 0;
 
       const salesRows = state.sales.map(row => {
-        const oid = String(row.orderId || '').trim();
+        const oid = String(row.orderGroupId || row.orderId || '').trim();
         const isPlain = row.variant === 'Tanpa Glitter';
         const unitPrice = isPlain ? Number(s.pricePlain) : Number(s.priceGlitter);
         const unitHpp = computeUnitHPP(row.variant);
@@ -1738,6 +1727,7 @@
         return;
       }
 
+      const orderGroupId = 'order-' + Date.now() + '-' + Math.random().toString(36).slice(2, 9);
       const items = [];
       document.querySelectorAll('.order-item-row').forEach(r => {
         const color = r.querySelector('.row-color').value;
@@ -1748,6 +1738,7 @@
             id: 'sale-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
             orderDate,
             orderId,
+            orderGroupId,
             shipDate,
             color,
             variant,
@@ -2009,28 +2000,54 @@
     }
 
     // ==================== PRODUKSI ====================
+    let productionRowCounter = 0;
+    function addProductionRow(defaultColor = '', defaultQty = '') {
+      const host = document.getElementById('production-items-list');
+      if (!host) return;
+      const rowId = `prod-row-${++productionRowCounter}`;
+      const options = buildColorSelectHTML(defaultColor || 'Baby Pink');
+      const row = document.createElement('div');
+      row.id = rowId;
+      row.className = 'production-item-row grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-2 items-end rounded-2xl border border-[#EBC7D4] bg-white p-3';
+      row.innerHTML = `<div><label class="block text-[11px] font-semibold text-inkwarm mb-1">Warna Bunga</label><select class="prod-row-color w-full px-3 py-2.5 rounded-xl bg-creamSoft border border-[#EBC7D4] text-xs">${options}</select></div><div><label class="block text-[11px] font-semibold text-inkwarm mb-1">Qty (tangkai)</label><input type="number" min="1" step="1" required value="${defaultQty}" placeholder="Jumlah tangkai" class="prod-row-qty w-full px-3 py-2.5 rounded-xl bg-creamSoft border border-[#EBC7D4] text-xs"></div><button type="button" onclick="removeProductionRow('${rowId}')" class="px-3 py-2.5 rounded-xl bg-rose-50 text-rose-700 text-xs font-bold">Hapus</button>`;
+      host.appendChild(row);
+      lucide.createIcons();
+    }
+    function removeProductionRow(rowId) {
+      const rows = document.querySelectorAll('.production-item-row');
+      if (rows.length <= 1) { showToast('Minimal harus ada satu baris warna.', 'error'); return; }
+      document.getElementById(rowId)?.remove();
+    }
     function handleProductionSubmit(e) {
       e.preventDefault();
       const date = document.getElementById('prod-date').value;
-      const color = document.getElementById('prod-color').value;
-      const qty = Number(document.getElementById('prod-qty').value) || 0;
       if (!EMPLOYEES.includes(currentEmployee)) { showToast('Silakan login sebagai karyawan terlebih dahulu.', 'error'); return; }
-      if (qty <= 0) { showToast('Jumlah produksi harus lebih dari 0.', 'error'); return; }
-      const ribbonAvailable = calculateMetrics().colorSummary.find(c => c.name === color)?.ribbonStock || 0;
-      if (qty > ribbonAvailable) { showToast(`Stok pita ${color} tidak cukup. Tersedia ${formatNumber(ribbonAvailable)} tangkai, dibutuhkan ${formatNumber(qty)} tangkai.`, 'error'); return; }
-
-      state.production.unshift({
-        id: 'prod-' + Date.now(),
-        date,
-        color,
-        qty,
-        employee: currentEmployee,
-        wageRate: Number(state.settings.baseWage) || 0,
+      const items = [];
+      document.querySelectorAll('.production-item-row').forEach(row => {
+        const color = row.querySelector('.prod-row-color').value;
+        const qty = Number(row.querySelector('.prod-row-qty').value) || 0;
+        if (qty > 0) items.push({ color, qty });
       });
+      if (!items.length) { showToast('Masukkan minimal satu warna dengan qty lebih dari 0.', 'error'); return; }
+      const requestedByColor = {};
+      items.forEach(item => requestedByColor[item.color] = (requestedByColor[item.color] || 0) + item.qty);
+      const metrics = calculateMetrics();
+      for (const [color, qty] of Object.entries(requestedByColor)) {
+        const available = metrics.colorSummary.find(c => c.name === color)?.ribbonStock || 0;
+        if (qty > available) { showToast(`Stok pita ${color} tidak cukup. Tersedia ${formatNumber(available)} tangkai, dibutuhkan ${formatNumber(qty)} tangkai.`, 'error'); return; }
+      }
+      const batchId = 'prodbatch-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
+      const timestamp = new Date().toISOString();
+      items.forEach(item => state.production.unshift({
+        id: 'prod-' + Date.now() + '-' + Math.random().toString(36).slice(2, 9),
+        batchId, date, color: item.color, qty: item.qty, employee: currentEmployee,
+        wageRate: Number(state.settings.baseWage) || 0, timestamp
+      }));
       saveState();
-      document.getElementById('prod-qty').value = '';
+      document.getElementById('production-items-list').innerHTML = '';
+      addProductionRow('Baby Pink', '');
       renderAll();
-      showToast(`Produksi ${color} (${qty} tangkai) tersimpan.`);
+      showToast(`Produksi ${items.length} warna tersimpan (${formatNumber(items.reduce((a, b) => a + b.qty, 0))} tangkai).`);
     }
 
     function editProductionItem(id) {
@@ -2592,7 +2609,8 @@
       toggleCashMaterialFields();
 
       const colorOptions = buildColorSelectHTML('Baby Pink');
-      document.getElementById('prod-color').innerHTML = colorOptions;
+      document.getElementById('production-items-list').innerHTML = '';
+      addProductionRow('Baby Pink', '');
       document.getElementById('co-color').innerHTML = colorOptions;
 
       addOrderItemRow('Baby Pink', 'Glitter', '');
